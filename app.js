@@ -122,13 +122,16 @@ function createSampleDataset() {
   };
 }
 
+const STORAGE_KEY = 'eduasset_app_state_v1';
 const initialSample = createSampleDataset();
 
 const State = {
   theme: 'light',
+  isAuthenticated: false,
   currentRole: 'ADMIN', // 'ADMIN', 'COORDINATOR', 'TEACHER', 'STUDENT'
   activeScreen: 'overview',
   sidebarCollapsed: false,
+  lastSavedAt: null,
 
   users: initialSample.users,
   students: initialSample.students,
@@ -144,20 +147,148 @@ const State = {
   history: initialSample.history
 };
 
+function readPersistedPayload() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return raw;
+  } catch (e) {
+    // Fallback below
+  }
+  try {
+    if (typeof window !== 'undefined' && typeof window.name === 'string' && window.name.startsWith('__EDUASSET_STATE__:')) {
+      return window.name.slice('__EDUASSET_STATE__:'.length);
+    }
+  } catch (e) {
+    // Ignore
+  }
+  return null;
+}
+
+function writePersistedPayload(serialized) {
+  let saved = false;
+  try {
+    localStorage.setItem(STORAGE_KEY, serialized);
+    saved = true;
+  } catch (e) {
+    // Ignore and try window.name fallback
+  }
+  try {
+    if (typeof window !== 'undefined') {
+      window.name = '__EDUASSET_STATE__:' + serialized;
+    }
+  } catch (e) {
+    // Ignore
+  }
+  return saved;
+}
+
+function saveState() {
+  try {
+    State.lastSavedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const snapshot = {
+      version: 1,
+      isAuthenticated: Boolean(State.isAuthenticated),
+      currentRole: State.currentRole,
+      activeScreen: State.activeScreen,
+      sidebarCollapsed: Boolean(State.sidebarCollapsed),
+      lastSavedAt: State.lastSavedAt,
+      users: State.users,
+      students: State.students,
+      departments: State.departments,
+      courses: State.courses,
+      rooms: State.rooms,
+      exams: State.exams,
+      seats: State.seats,
+      attendance: State.attendance,
+      marks: State.marks,
+      results: State.results,
+      applications: State.applications,
+      history: State.history
+    };
+    writePersistedPayload(JSON.stringify(snapshot));
+    updatePersistenceStatusLabel();
+  } catch (err) {
+    console.warn('Unable to save EduAsset state:', err);
+  }
+}
+
+function loadState() {
+  try {
+    const raw = readPersistedPayload();
+    if (!raw) {
+      saveState();
+      return false;
+    }
+
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') {
+      saveState();
+      return false;
+    }
+
+    if (typeof parsed.isAuthenticated === 'boolean') State.isAuthenticated = parsed.isAuthenticated;
+    if (typeof parsed.currentRole === 'string' && Auditors[parsed.currentRole]) State.currentRole = parsed.currentRole;
+    if (typeof parsed.activeScreen === 'string' && parsed.activeScreen) State.activeScreen = parsed.activeScreen;
+    if (typeof parsed.sidebarCollapsed === 'boolean') State.sidebarCollapsed = parsed.sidebarCollapsed;
+    if (typeof parsed.lastSavedAt === 'string') State.lastSavedAt = parsed.lastSavedAt;
+
+    const arrayKeys = ['users', 'students', 'departments', 'courses', 'rooms', 'exams', 'seats', 'attendance', 'marks', 'results', 'applications', 'history'];
+    arrayKeys.forEach(key => {
+      if (Array.isArray(parsed[key])) {
+        State[key] = parsed[key];
+      }
+    });
+    return true;
+  } catch (err) {
+    console.warn('Unable to parse saved EduAsset state; falling back to sample dataset:', err);
+    saveState();
+    return false;
+  }
+}
+
+function updatePersistenceStatusLabel() {
+  const el = document.getElementById('settings-autosave-label');
+  if (el) {
+    el.textContent = `Active (Auto-saved to browser storage) — Last saved: ${State.lastSavedAt || 'Just now'}`;
+  }
+}
+
+function restoreUIFromState() {
+  const sidebar = document.getElementById('main-sidebar');
+  const toggleBtn = document.getElementById('btn-collapse-sidebar');
+  if (sidebar) {
+    sidebar.classList.toggle('collapsed', Boolean(State.sidebarCollapsed));
+  }
+  if (toggleBtn) {
+    toggleBtn.setAttribute('title', State.sidebarCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar');
+  }
+
+  const roleSelect = document.getElementById('role-select-box');
+  if (roleSelect) {
+    roleSelect.value = State.currentRole;
+  }
+
+  updateUserBadge();
+  applyRoleNavigationVisibility({ skipRender: true });
+  switchScreen(State.activeScreen || 'overview', { skipSave: true });
+  updatePersistenceStatusLabel();
+}
+
 // ==========================================================================
 // 2. Application Initialization, Glassmorphic Theme & Auth Engine
 // ==========================================================================
 
 document.addEventListener('DOMContentLoaded', () => {
+  loadState();
   initTheme();
   initIntroScreen();
   setupAuthPortal();
   setupRoleSwitcher();
   setupSidebarNavigation();
+  restoreUIFromState();
   setupButtonRipples();
   refreshDatalists();
   updateAuditBadge();
-  renderActiveScreen();
   setupModals();
 });
 
@@ -176,6 +307,21 @@ let introFinished = false;
 function initIntroScreen() {
   const introEl = document.getElementById('intro-splash-screen');
   const authPortal = document.getElementById('auth-portal-screen');
+  const appContainer = document.getElementById('app-container');
+
+  // If already signed in during a previous session, skip splash/login immediately on refresh
+  if (State.isAuthenticated) {
+    introFinished = true;
+    if (introEl) introEl.style.display = 'none';
+    if (authPortal) {
+      authPortal.classList.add('portal-hidden');
+      authPortal.style.visibility = 'hidden';
+    }
+    if (appContainer) {
+      appContainer.classList.add('app-active');
+    }
+    return;
+  }
 
   if (!introEl) return;
 
@@ -194,7 +340,7 @@ function initIntroScreen() {
     introEl.classList.add('intro-fade-out');
     setTimeout(() => {
       introEl.style.display = 'none';
-      if (authPortal) {
+      if (authPortal && !State.isAuthenticated) {
         authPortal.classList.remove('portal-hidden');
       }
     }, 600);
@@ -366,23 +512,30 @@ function setupAuthPortal() {
   }
 
   function authenticateAuditor(auditor) {
+    State.isAuthenticated = true;
     State.currentRole = auditor.role;
     updateUserBadgeForAuditor(auditor);
     updateUserBadge();
     applyRoleNavigationVisibility();
 
     // Smooth transition from Sign-in Portal to Glass Dashboard
-    if (authPortal) authPortal.classList.add('portal-hidden');
+    if (authPortal) {
+      authPortal.classList.add('portal-hidden');
+      authPortal.style.visibility = 'hidden';
+    }
     if (appContainer) appContainer.classList.add('app-active');
 
     // Sync role selector in topbar
     const roleSelect = document.getElementById('role-select-box');
     if (roleSelect) roleSelect.value = auditor.role;
 
+    logAudit('AUTH', `Signed in as ${auditor.title} (${auditor.name})`);
     showToast(`Signed in as ${auditor.title} (${auditor.name})`, 'toast-success');
   }
 
   function signOutToPortal() {
+    State.isAuthenticated = false;
+    logAudit('AUTH', 'Locked session and returned to Auditor Sign-In Portal');
     if (appContainer) appContainer.classList.remove('app-active');
     if (authPortal) {
       authPortal.classList.remove('portal-hidden');
@@ -500,6 +653,7 @@ function setupRoleSwitcher() {
 
         updateUserBadge();
         applyRoleNavigationVisibility();
+        logAudit('AUTH', `Switched persona to ${getRoleDisplayName(State.currentRole)}`);
         topbarDropdown.classList.remove('open');
         topbarBtn.setAttribute('aria-expanded', 'false');
         showToast(`Switched persona to: ${getRoleDisplayName(State.currentRole)}`, 'toast-success');
@@ -520,6 +674,7 @@ function setupRoleSwitcher() {
       State.currentRole = e.target.value;
       updateUserBadge();
       applyRoleNavigationVisibility();
+      logAudit('AUTH', `Switched persona to ${getRoleDisplayName(State.currentRole)}`);
       showToast(`Active Role changed to: ${getRoleDisplayName(State.currentRole)}`, 'toast-success');
     });
   }
@@ -566,7 +721,7 @@ function updateUserBadge() {
   }
 }
 
-function applyRoleNavigationVisibility() {
+function applyRoleNavigationVisibility(opts = {}) {
   const role = State.currentRole;
   const items = document.querySelectorAll('.nav-item');
 
@@ -588,7 +743,7 @@ function applyRoleNavigationVisibility() {
   const activeEl = document.querySelector(`.nav-item[data-screen="${State.activeScreen}"]`);
   if (activeEl && activeEl.style.display === 'none') {
     switchScreen('overview');
-  } else {
+  } else if (!opts.skipRender) {
     renderActiveScreen();
   }
 }
@@ -606,6 +761,7 @@ function setupSidebarNavigation() {
       State.sidebarCollapsed = !State.sidebarCollapsed;
       sidebar.classList.toggle('collapsed', State.sidebarCollapsed);
       toggleBtn.setAttribute('title', State.sidebarCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar');
+      saveState();
     });
   }
 
@@ -620,8 +776,11 @@ function setupSidebarNavigation() {
   });
 }
 
-function switchScreen(screenId) {
+function switchScreen(screenId, opts = {}) {
   State.activeScreen = screenId;
+  if (!opts.skipSave) {
+    saveState();
+  }
 
   // Update nav item active states
   document.querySelectorAll('.nav-item').forEach(link => {
@@ -687,6 +846,7 @@ function logAudit(category, desc, details = '') {
     details: details
   });
 
+  saveState();
   updateAuditBadge();
   if (State.activeScreen === 'history') {
     renderHistory();
@@ -906,18 +1066,21 @@ function renderDepartments() {
         </tr>
       `;
     } else {
-      deptTbody.innerHTML = State.departments.map(d => `
+      deptTbody.innerHTML = State.departments.map(d => {
+        const dynamicCount = State.courses.filter(c => c.dept === d.id).length;
+        return `
         <tr>
           <td><strong>${d.id}</strong></td>
           <td>${d.name}</td>
           <td>${d.head || 'Unassigned'}</td>
           <td>${d.programs || '—'}</td>
-          <td>${d.coursesCount || 0} Courses</td>
+          <td>${dynamicCount} Courses</td>
           <td>
             <button class="btn btn-danger btn-sm" onclick="deleteDepartment('${d.id}')" title="Delete Department">Delete</button>
           </td>
         </tr>
-      `).join('');
+      `;
+      }).join('');
     }
   }
 }
@@ -1982,9 +2145,10 @@ function deleteHistoryEntry(id) {
   const idx = State.history.findIndex(x => x.id === id);
   if (idx !== -1) {
     State.history.splice(idx, 1);
+    saveState();
     updateAuditBadge();
     renderHistory();
-    showToast('Audit log entry removed.', 'toast-info');
+    showToast('Audit log entry removed and saved.', 'toast-info');
   }
 }
 
@@ -1996,9 +2160,10 @@ function clearAuditHistory() {
   if (!confirm('Are you sure you want to clear the entire audit trail?')) return;
 
   State.history = [];
+  saveState();
   updateAuditBadge();
   renderHistory();
-  showToast('Audit trail cleared.', 'toast-warning');
+  showToast('Audit trail cleared and saved.', 'toast-warning');
 }
 
 function exportAuditTrail() {
@@ -2054,6 +2219,7 @@ function renderSettings() {
   if (currentModeEl) {
     currentModeEl.textContent = 'Light Porcelain Theme (Glassmorphic)';
   }
+  updatePersistenceStatusLabel();
 }
 
 function toggleTheme() {
@@ -2061,8 +2227,21 @@ function toggleTheme() {
 }
 
 function triggerLocalBackup() {
-  logAudit('SYSTEM', 'Created local data snapshot backup in ./backup/');
-  showToast('Creating local data snapshot backup in ./backup/...', 'toast-success');
+  logAudit('SYSTEM', 'Created local JSON data & audit history snapshot backup');
+  try {
+    const blob = new Blob([JSON.stringify({
+      exportedAt: new Date().toISOString(),
+      state: State
+    }, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `EduAsset_Backup_${Date.now()}.json`;
+    a.click();
+    showToast('Full system & audit history snapshot saved locally and downloaded!', 'toast-success');
+  } catch (e) {
+    showToast('Snapshot saved to browser localStorage!', 'toast-success');
+  }
 }
 
 function loadSampleDataset(showNotification = true) {

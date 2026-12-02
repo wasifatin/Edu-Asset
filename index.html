@@ -1212,6 +1212,7 @@
                   <option value="RESULTS">Results</option>
                   <option value="GRIEVANCE">Grievance</option>
                   <option value="AUTH">Authentication</option>
+                  <option value="SYSTEM">System</option>
                 </select>
                 <button class="btn btn-secondary btn-sm" onclick="exportAuditTrail()" title="Download complete audit log">
                   <svg class="svg-icon btn-svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1309,11 +1310,10 @@
               <div
                 style="display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid var(--border-subtle);">
                 <div>
-                  <div style="font-weight: 700; font-size: 14.5px;">Local Binary Data Backup</div>
-                  <div style="font-size: 12.5px; color: var(--text-secondary);">Snapshot storage files to ./backup/
-                    directory</div>
+                  <div style="font-weight: 700; font-size: 14.5px;">Browser Auto-Save &amp; Snapshot Backup</div>
+                  <div style="font-size: 12.5px; color: var(--text-secondary);" id="settings-autosave-label">Active (Auto-saved to browser storage) — Changes &amp; audit histories persist across page refresh</div>
                 </div>
-                <button class="btn btn-success" onclick="triggerLocalBackup()">Create Backup</button>
+                <button class="btn btn-success" onclick="triggerLocalBackup()">Download JSON Snapshot</button>
               </div>
 
               <div
