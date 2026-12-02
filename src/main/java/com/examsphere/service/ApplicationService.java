@@ -28,7 +28,9 @@ public class ApplicationService {
     private ApplicationService() {
         this.storage = FileStorageService.getInstance();
         this.applications = new ArrayList<>(storage.loadApplications());
-        // Clean initial state: users input their own application requests
+        if (this.applications.isEmpty()) {
+            seedInitialApplications();
+        }
     }
 
     public static synchronized ApplicationService getInstance() {
@@ -38,18 +40,40 @@ public class ApplicationService {
         return instance;
     }
 
+    public synchronized void resetToSampleData() {
+        this.applications.clear();
+        seedInitialApplications();
+    }
+
     private void seedInitialApplications() {
         ApplicationRequest a1 = new ApplicationRequest("APP-2026-001", "STU001", "RECHECK",
-                "CSE221", "Requesting recheck for Midterm Question 3 mark calculation.");
-        a1.setStatus("PENDING");
+                "CSE223", "Requesting script verification for CSE223 Midterm Q3 marking.");
+        a1.setStatus("APPROVED");
+        a1.setSubmissionDate("2026-11-28");
+        a1.setAdminComments("Verified by Controller — +2 marks added.");
 
         ApplicationRequest a2 = new ApplicationRequest("APP-2026-002", "STU002", "MISSING_MARKS",
-                "CSE222", "Assignment 2 submission was evaluated but not entered in system.");
+                "CSE222", "Lab Report 4 evaluation marks were missing on initial draft sheet.");
         a2.setStatus("UNDER_REVIEW");
+        a2.setSubmissionDate("2026-11-30");
         a2.setAdminComments("Forwarded to course teacher Pranto Protim Choudhury.");
+
+        ApplicationRequest a3 = new ApplicationRequest("APP-2026-003", "STU003", "RECHECK",
+                "CSE221", "Requesting review of Quiz 2 average calculation.");
+        a3.setStatus("PENDING");
+        a3.setSubmissionDate("2026-12-01");
+        a3.setAdminComments("Awaiting review by Examination Committee.");
+
+        ApplicationRequest a4 = new ApplicationRequest("APP-2026-004", "STU006", "RETAKE",
+                "CSE221", "Applying for supplementary retake assessment due to documented medical absence.");
+        a4.setStatus("PENDING");
+        a4.setSubmissionDate("2026-12-02");
+        a4.setAdminComments("Medical certificate attached; pending approval.");
 
         applications.add(a1);
         applications.add(a2);
+        applications.add(a3);
+        applications.add(a4);
         storage.saveApplications(applications);
     }
 

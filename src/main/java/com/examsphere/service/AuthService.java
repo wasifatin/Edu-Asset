@@ -206,19 +206,40 @@ public class AuthService {
                 PasswordUtil.hashPassword("teacher123"), "CSE", "Faculty / Lecturer");
         teacher.addAssignedCourse("CSE221");
 
-        // 4. Student
-        Student student = new Student("STU001", "Fatin Sharhad", "252-15-869@diu.edu.bd",
+        // 4. Student (Primary Demo Persona)
+        Student student1 = new Student("STU001", "Fatin Sharhad", "252-15-869@diu.edu.bd",
                 PasswordUtil.hashPassword("student123"), "CSE", "B.Sc. in CSE", 5, "+8801711223344");
 
-        // 5. Additional Demo Student for testing
-        Student student2 = new Student("STU002", "Nusrat Jahan", "nusrat.stu@examsphere.diu.edu.bd",
+        // 5. Additional Demo Students & Faculty for Showcase
+        Teacher teacher2 = new Teacher("TCH002", "Prof. Tanvir Ahmed", "tanvir.eee@diu.edu.bd",
+                PasswordUtil.hashPassword("teacher123"), "EEE", "Assistant Professor");
+        teacher2.addAssignedCourse("EEE201");
+
+        Student student2 = new Student("STU002", "Nusrat Jahan", "nusrat.stu@diu.edu.bd",
                 PasswordUtil.hashPassword("student123"), "CSE", "B.Sc. in CSE", 5, "+8801722334455");
+
+        Student student3 = new Student("STU003", "Tanvir Hasan", "tanvir.stu@diu.edu.bd",
+                PasswordUtil.hashPassword("student123"), "CSE", "B.Sc. in CSE", 5, "+8801733445566");
+
+        Student student4 = new Student("STU004", "Mehedi Hasan", "mehedi.swe@diu.edu.bd",
+                PasswordUtil.hashPassword("student123"), "SWE", "B.Sc. in SWE", 4, "+8801744556677");
+
+        Student student5 = new Student("STU005", "Sadia Afrin", "sadia.eee@diu.edu.bd",
+                PasswordUtil.hashPassword("student123"), "EEE", "B.Sc. in EEE", 6, "+8801755667788");
+
+        Student student6 = new Student("STU006", "Rakibul Islam", "rakibul.cse@diu.edu.bd",
+                PasswordUtil.hashPassword("student123"), "CSE", "B.Sc. in CSE", 5, "+8801766778899");
 
         users.add(admin);
         users.add(coord);
         users.add(teacher);
-        users.add(student);
+        users.add(teacher2);
+        users.add(student1);
         users.add(student2);
+        users.add(student3);
+        users.add(student4);
+        users.add(student5);
+        users.add(student6);
 
         storage.saveUsers(users);
     }

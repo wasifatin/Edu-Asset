@@ -27,7 +27,9 @@ public class AttendanceService {
     private AttendanceService() {
         this.storage = FileStorageService.getInstance();
         this.records = new ArrayList<>(storage.loadAttendance());
-        // Clean initial state: users input their own attendance records
+        if (this.records.isEmpty()) {
+            seedInitialAttendance();
+        }
     }
 
     public static synchronized AttendanceService getInstance() {
@@ -37,11 +39,31 @@ public class AttendanceService {
         return instance;
     }
 
+    public synchronized void resetToSampleData() {
+        this.records.clear();
+        seedInitialAttendance();
+    }
+
     private void seedInitialAttendance() {
         AttendanceRecord ar1 = new AttendanceRecord("ATT-001", "EX-2026-001", "STU001", "PRESENT");
+        ar1.setRemarks("Seat 1 Verified");
         AttendanceRecord ar2 = new AttendanceRecord("ATT-002", "EX-2026-001", "STU002", "PRESENT");
+        ar2.setRemarks("Seat 2 Verified");
+        AttendanceRecord ar3 = new AttendanceRecord("ATT-003", "EX-2026-001", "STU003", "LATE");
+        ar3.setRemarks("Admitted 12m after bell");
+        AttendanceRecord ar4 = new AttendanceRecord("ATT-004", "EX-2026-004", "STU004", "PRESENT");
+        ar4.setRemarks("Hall Verified");
+        AttendanceRecord ar5 = new AttendanceRecord("ATT-005", "EX-2026-005", "STU005", "PRESENT");
+        ar5.setRemarks("Hall Verified");
+        AttendanceRecord ar6 = new AttendanceRecord("ATT-006", "EX-2026-001", "STU006", "ABSENT");
+        ar6.setRemarks("Reported absent");
+
         records.add(ar1);
         records.add(ar2);
+        records.add(ar3);
+        records.add(ar4);
+        records.add(ar5);
+        records.add(ar6);
         storage.saveAttendance(records);
     }
 

@@ -27,7 +27,9 @@ public class CourseService {
         this.storage = FileStorageService.getInstance();
         this.departments = new ArrayList<>(storage.loadDepartments());
         this.courses = new ArrayList<>(storage.loadCourses());
-        // Clean initial state: users input their own departments and curriculum courses
+        if (this.departments.isEmpty() && this.courses.isEmpty()) {
+            seedInitialData();
+        }
     }
 
     public static synchronized CourseService getInstance() {
@@ -35,6 +37,12 @@ public class CourseService {
             instance = new CourseService();
         }
         return instance;
+    }
+
+    public synchronized void resetToSampleData() {
+        this.departments.clear();
+        this.courses.clear();
+        seedInitialData();
     }
 
     private void seedInitialData() {
@@ -55,37 +63,56 @@ public class CourseService {
         departments.add(cse);
         departments.add(swe);
         departments.add(eee);
-        storage.saveDepartments(departments);
 
-        // Seed courses
-        Course c1 = new Course("CSE221", "Object Oriented Programming", "CSE", 3, 5);
+        // Seed courses (demonstrating both fractional credits & Theory/Lab distributions)
+        Course c1 = new Course("CSE221", "Object Oriented Programming", "CSE", 3.0, 5);
+        c1.setCourseType("THEORY");
         c1.setTeacherId("TCH001");
         c1.enrollStudent("STU001");
         c1.enrollStudent("STU002");
+        c1.enrollStudent("STU003");
+        c1.enrollStudent("STU006");
 
-        Course c2 = new Course("CSE222", "Object Oriented Programming Lab", "CSE", 1, 5);
+        Course c2 = new Course("CSE222", "Object Oriented Programming Lab", "CSE", 1.5, 5);
+        c2.setCourseType("LAB");
         c2.setTeacherId("TCH001");
         c2.enrollStudent("STU001");
         c2.enrollStudent("STU002");
+        c2.enrollStudent("STU003");
 
-        Course c3 = new Course("CSE223", "Database Management Systems", "CSE", 3, 5);
+        Course c3 = new Course("CSE223", "Database Management Systems", "CSE", 3.0, 5);
+        c3.setCourseType("THEORY");
+        c3.setTeacherId("TCH001");
         c3.enrollStudent("STU001");
+        c3.enrollStudent("STU002");
 
-        Course c4 = new Course("SWE211", "Software Requirements and Modeling", "SWE", 3, 4);
+        Course c4 = new Course("CSE224", "Database Management Systems Lab", "CSE", 1.5, 5);
+        c4.setCourseType("LAB");
+        c4.setTeacherId("TCH001");
+        c4.enrollStudent("STU001");
         c4.enrollStudent("STU003");
 
-        Course c5 = new Course("EEE201", "Electronic Circuits", "EEE", 3, 6);
+        Course c5 = new Course("SWE211", "Software Requirements and Modeling", "SWE", 3.0, 4);
+        c5.setCourseType("THEORY");
+        c5.setTeacherId("COORD001");
         c5.enrollStudent("STU004");
+
+        Course c6 = new Course("EEE201", "Digital Logic & Electronic Circuits", "EEE", 3.0, 6);
+        c6.setCourseType("THEORY");
+        c6.setTeacherId("TCH002");
+        c6.enrollStudent("STU005");
 
         courses.add(c1);
         courses.add(c2);
         courses.add(c3);
         courses.add(c4);
         courses.add(c5);
+        courses.add(c6);
 
         cse.addCourse("CSE221");
         cse.addCourse("CSE222");
         cse.addCourse("CSE223");
+        cse.addCourse("CSE224");
         swe.addCourse("SWE211");
         eee.addCourse("EEE201");
 

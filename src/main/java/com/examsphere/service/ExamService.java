@@ -26,7 +26,9 @@ public class ExamService {
     private ExamService() {
         this.storage = FileStorageService.getInstance();
         this.exams = new ArrayList<>(storage.loadExams());
-        // Clean initial state: users input their own examination slots
+        if (this.exams.isEmpty()) {
+            seedInitialExams();
+        }
     }
 
     public static synchronized ExamService getInstance() {
@@ -36,24 +38,42 @@ public class ExamService {
         return instance;
     }
 
+    public synchronized void resetToSampleData() {
+        this.exams.clear();
+        seedInitialExams();
+    }
+
     private void seedInitialExams() {
-        Exam e1 = new Exam("EX-2026-001", "CSE221", "MIDTERM", 5, "2026-11-20", "10:00", "12:00");
+        Exam e1 = new Exam("EX-2026-001", "CSE221", "MIDTERM", 5, "2026-12-14", "10:00", "12:00");
         e1.setRoomId("KT-320");
         e1.setInvigilatorId("TCH001");
         e1.setStatus("SCHEDULED");
 
-        Exam e2 = new Exam("EX-2026-002", "CSE223", "MIDTERM", 5, "2026-11-22", "14:00", "16:00");
-        e2.setRoomId("KT-321");
+        Exam e2 = new Exam("EX-2026-002", "CSE222", "FINAL", 5, "2026-12-16", "14:00", "16:30");
+        e2.setRoomId("AB-105-LAB");
         e2.setInvigilatorId("TCH001");
         e2.setStatus("SCHEDULED");
 
-        Exam e3 = new Exam("EX-2026-003", "SWE211", "FINAL", 4, "2026-11-25", "10:00", "13:00");
-        e3.setRoomId("AB-402");
+        Exam e3 = new Exam("EX-2026-003", "CSE223", "FINAL", 5, "2026-12-18", "09:30", "12:00");
+        e3.setRoomId("KT-321");
+        e3.setInvigilatorId("TCH001");
         e3.setStatus("SCHEDULED");
+
+        Exam e4 = new Exam("EX-2026-004", "SWE211", "MIDTERM", 4, "2026-12-20", "10:00", "12:00");
+        e4.setRoomId("AB-402");
+        e4.setInvigilatorId("COORD001");
+        e4.setStatus("SCHEDULED");
+
+        Exam e5 = new Exam("EX-2026-005", "EEE201", "FINAL", 6, "2026-12-22", "14:00", "17:00");
+        e5.setRoomId("KT-320");
+        e5.setInvigilatorId("TCH002");
+        e5.setStatus("SCHEDULED");
 
         exams.add(e1);
         exams.add(e2);
         exams.add(e3);
+        exams.add(e4);
+        exams.add(e5);
         storage.saveExams(exams);
     }
 

@@ -1,6 +1,6 @@
 package com.examsphere;
 
-import com.examsphere.service.AuthService;
+import com.examsphere.service.SampleDataInitializer;
 import com.examsphere.storage.FileStorageService;
 import com.examsphere.ui.LoginFrame;
 
@@ -25,8 +25,8 @@ public class Main {
         // Initialize persistent file storage directory
         FileStorageService.getInstance().initializeDataDirectory();
 
-        // Initialize authentication and seed default accounts
-        AuthService.getInstance();
+        // Initialize authentication and pre-populate sample datasets if storage is empty
+        SampleDataInitializer.initializeAllIfEmpty();
 
         // Launch Login UI on Swing Event Dispatch Thread (EDT)
         SwingUtilities.invokeLater(() -> {

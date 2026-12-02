@@ -486,42 +486,54 @@
            PANEL 1: Dashboard Overview
            ================================================================ -->
         <section class="module-panel active-panel" id="panel-overview">
+          <!-- Demonstration Dataset Action Strip -->
+          <div class="card" style="padding: 14px 20px; margin-bottom: 18px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+            <div>
+              <div style="font-weight: 700; font-size: 15px; color: var(--text-primary);">DIU Spring 2026 Examination Dataset Active</div>
+              <div style="font-size: 12.5px; color: var(--text-secondary);">Includes 6 students (CSE/SWE/EEE), fractional &amp; lab courses (1.5 &amp; 3.0 cr), Theory/Lab marks, and verified results</div>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button class="btn btn-secondary btn-sm" onclick="loadSampleDataset()">↻ Reset Sample Dataset</button>
+              <button class="btn btn-danger btn-sm" onclick="clearWorkspaceData()">Clear Workspace</button>
+            </div>
+          </div>
+
           <!-- KPI Cards Grid -->
           <div class="kpi-grid-row">
             <div class="stat-card">
               <div class="stat-card-accent-bar accent-blue"></div>
               <div class="stat-label-title">Total Enrolled Students</div>
-              <div class="stat-value-big" id="kpi-total-students">5</div>
+              <div class="stat-value-big" id="kpi-total-students">6</div>
               <div class="stat-desc-sub">Across degree programs</div>
             </div>
             <div class="stat-card">
               <div class="stat-card-accent-bar accent-azure"></div>
               <div class="stat-label-title">Total Examinations</div>
-              <div class="stat-value-big" id="kpi-total-exams">3</div>
+              <div class="stat-value-big" id="kpi-total-exams">5</div>
               <div class="stat-desc-sub">Midterm & Final sessions</div>
             </div>
             <div class="stat-card">
               <div class="stat-card-accent-bar accent-green"></div>
               <div class="stat-label-title">Scheduled Sessions</div>
-              <div class="stat-value-big" id="kpi-scheduled-exams">3</div>
+              <div class="stat-value-big" id="kpi-scheduled-exams">5</div>
               <div class="stat-desc-sub">Upcoming confirmed slots</div>
             </div>
             <div class="stat-card">
               <div class="stat-card-accent-bar accent-green"></div>
               <div class="stat-label-title">Published Results</div>
-              <div class="stat-value-big" id="kpi-published-results">3</div>
+              <div class="stat-value-big" id="kpi-published-results">4</div>
               <div class="stat-desc-sub">Official student transcripts</div>
             </div>
             <div class="stat-card">
               <div class="stat-card-accent-bar accent-amber"></div>
               <div class="stat-label-title">Pending Results</div>
-              <div class="stat-value-big" id="kpi-pending-results">0</div>
+              <div class="stat-value-big" id="kpi-pending-results">2</div>
               <div class="stat-desc-sub">Awaiting release authorization</div>
             </div>
             <div class="stat-card">
               <div class="stat-card-accent-bar accent-red"></div>
               <div class="stat-label-title">Pending Grievances</div>
-              <div class="stat-value-big" id="kpi-pending-apps">2</div>
+              <div class="stat-value-big" id="kpi-pending-apps">3</div>
               <div class="stat-desc-sub">Recheck & retake requests</div>
             </div>
           </div>
@@ -1302,6 +1314,18 @@
                     directory</div>
                 </div>
                 <button class="btn btn-success" onclick="triggerLocalBackup()">Create Backup</button>
+              </div>
+
+              <div
+                style="display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid var(--border-subtle);">
+                <div>
+                  <div style="font-weight: 700; font-size: 14.5px;">Demonstration Sample Datasets</div>
+                  <div style="font-size: 12.5px; color: var(--text-secondary);">Restore pre-configured DIU students, fractional courses, Theory/Lab marks, and audit history or clear workspace</div>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                  <button class="btn btn-primary" onclick="loadSampleDataset()">↻ Load Sample Dataset</button>
+                  <button class="btn btn-danger" onclick="clearWorkspaceData()">Clear All Data</button>
+                </div>
               </div>
 
               <div style="padding: 14px 0;">

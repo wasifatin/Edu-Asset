@@ -8,52 +8,140 @@
 // 1. Initial State & In-Memory Database
 // ==========================================================================
 
+function createSampleDataset() {
+  return {
+    users: [
+      { id: 'ADMIN001', name: 'Mr. Md. Ashraful Islam Talukder', email: 'ashrafulislam.cse@diu.edu.bd', role: 'ADMIN', designation: 'Examination Controller', active: true, created: '2026-11-10' },
+      { id: 'COORD001', name: 'Dewan Mamun Raza', email: 'dewan.cse@diu.edu.bd', role: 'COORDINATOR', designation: 'Department Coordinator (CSE)', active: true, created: '2026-11-10' },
+      { id: 'TCH001', name: 'Pranto Protim Choudhury', email: 'prantoprotimchoudhury.cse@diu.edu.bd', role: 'TEACHER', designation: 'Faculty / Lecturer (CSE)', active: true, created: '2026-11-10' },
+      { id: 'TCH002', name: 'Prof. Tanvir Ahmed', email: 'tanvir.eee@diu.edu.bd', role: 'TEACHER', designation: 'Assistant Professor (EEE)', active: true, created: '2026-11-10' },
+      { id: 'STU001', name: 'Fatin Sharhad', email: '252-15-869@diu.edu.bd', role: 'STUDENT', designation: 'B.Sc. in CSE (Sem 5)', active: true, created: '2026-11-10' }
+    ],
+
+    students: [
+      { id: 'STU001', name: 'Fatin Sharhad', email: '252-15-869@diu.edu.bd', department: 'CSE', program: 'B.Sc. in CSE', semester: 5, contact: '+8801711223344', active: true },
+      { id: 'STU002', name: 'Nusrat Jahan', email: 'nusrat.stu@diu.edu.bd', department: 'CSE', program: 'B.Sc. in CSE', semester: 5, contact: '+8801722334455', active: true },
+      { id: 'STU003', name: 'Tanvir Hasan', email: 'tanvir.stu@diu.edu.bd', department: 'CSE', program: 'B.Sc. in CSE', semester: 5, contact: '+8801733445566', active: true },
+      { id: 'STU004', name: 'Mehedi Hasan', email: 'mehedi.swe@diu.edu.bd', department: 'SWE', program: 'B.Sc. in SWE', semester: 4, contact: '+8801744556677', active: true },
+      { id: 'STU005', name: 'Sadia Afrin', email: 'sadia.eee@diu.edu.bd', department: 'EEE', program: 'B.Sc. in EEE', semester: 6, contact: '+8801755667788', active: true },
+      { id: 'STU006', name: 'Rakibul Islam', email: 'rakibul.cse@diu.edu.bd', department: 'CSE', program: 'B.Sc. in CSE', semester: 5, contact: '+8801766778899', active: true }
+    ],
+
+    departments: [
+      { id: 'CSE', name: 'Computer Science and Engineering', head: 'Dr. Sheak Rashed Haider', programs: 'B.Sc. in CSE, M.Sc. in CSE', coursesCount: 4 },
+      { id: 'SWE', name: 'Software Engineering', head: 'Dr. Imran Mahmud', programs: 'B.Sc. in SWE', coursesCount: 1 },
+      { id: 'EEE', name: 'Electrical and Electronic Engineering', head: 'Dr. Md. Shahid Ullah', programs: 'B.Sc. in EEE', coursesCount: 1 }
+    ],
+
+    courses: [
+      { code: 'CSE221', name: 'Object Oriented Programming', dept: 'CSE', credits: 3.0, type: 'THEORY', semester: 5, teacher: 'Pranto Protim Choudhury', enrolledCount: 4 },
+      { code: 'CSE222', name: 'Object Oriented Programming Lab', dept: 'CSE', credits: 1.5, type: 'LAB', semester: 5, teacher: 'Pranto Protim Choudhury', enrolledCount: 3 },
+      { code: 'CSE223', name: 'Database Management Systems', dept: 'CSE', credits: 3.0, type: 'THEORY', semester: 5, teacher: 'Pranto Protim Choudhury', enrolledCount: 2 },
+      { code: 'CSE224', name: 'Database Management Systems Lab', dept: 'CSE', credits: 1.5, type: 'LAB', semester: 5, teacher: 'Pranto Protim Choudhury', enrolledCount: 2 },
+      { code: 'SWE211', name: 'Software Requirements and Modeling', dept: 'SWE', credits: 3.0, type: 'THEORY', semester: 4, teacher: 'Dewan Mamun Raza', enrolledCount: 1 },
+      { code: 'EEE201', name: 'Digital Logic & Electronic Circuits', dept: 'EEE', credits: 3.0, type: 'THEORY', semester: 6, teacher: 'Prof. Tanvir Ahmed', enrolledCount: 1 }
+    ],
+
+    rooms: [
+      { id: 'KT-320', building: 'Kobi Sufia Kamal Bhaban', capacity: 40, available: true, facilities: 'Projector, Air Conditioned, CCTV Surveillance' },
+      { id: 'KT-321', building: 'Kobi Sufia Kamal Bhaban', capacity: 35, available: true, facilities: 'Air Conditioned, CCTV Surveillance' },
+      { id: 'AB-402', building: 'Academic Building 4', capacity: 60, available: true, facilities: 'Projector, Smart Board, CCTV Surveillance' },
+      { id: 'AB-105-LAB', building: 'Academic Building 1 (CS Lab)', capacity: 30, available: true, facilities: '30 Workstations, Projector, AC' }
+    ],
+
+    exams: [
+      { id: 'EX-2026-001', course: 'CSE221', type: 'MIDTERM', semester: 5, date: '2026-12-14', startTime: '10:00', endTime: '12:00', room: 'KT-320', invigilator: 'Pranto Protim Choudhury (TCH001)', status: 'SCHEDULED' },
+      { id: 'EX-2026-002', course: 'CSE222', type: 'FINAL', semester: 5, date: '2026-12-16', startTime: '14:00', endTime: '16:30', room: 'AB-105-LAB', invigilator: 'Pranto Protim Choudhury (TCH001)', status: 'SCHEDULED' },
+      { id: 'EX-2026-003', course: 'CSE223', type: 'FINAL', semester: 5, date: '2026-12-18', startTime: '09:30', endTime: '12:00', room: 'KT-321', invigilator: 'Pranto Protim Choudhury (TCH001)', status: 'SCHEDULED' },
+      { id: 'EX-2026-004', course: 'SWE211', type: 'MIDTERM', semester: 4, date: '2026-12-20', startTime: '10:00', endTime: '12:00', room: 'AB-402', invigilator: 'Dewan Mamun Raza (COORD001)', status: 'SCHEDULED' },
+      { id: 'EX-2026-005', course: 'EEE201', type: 'FINAL', semester: 6, date: '2026-12-22', startTime: '14:00', endTime: '17:00', room: 'KT-320', invigilator: 'Prof. Tanvir Ahmed (TCH002)', status: 'SCHEDULED' }
+    ],
+
+    seats: [
+      { seatId: 'SA-001', examId: 'EX-2026-001', room: 'KT-320', studentId: 'STU001', seatNum: 1 },
+      { seatId: 'SA-002', examId: 'EX-2026-001', room: 'KT-320', studentId: 'STU002', seatNum: 2 },
+      { seatId: 'SA-003', examId: 'EX-2026-001', room: 'KT-320', studentId: 'STU003', seatNum: 3 },
+      { seatId: 'SA-004', examId: 'EX-2026-001', room: 'KT-320', studentId: 'STU006', seatNum: 4 },
+      { seatId: 'SA-005', examId: 'EX-2026-002', room: 'AB-105-LAB', studentId: 'STU001', seatNum: 1 },
+      { seatId: 'SA-006', examId: 'EX-2026-002', room: 'AB-105-LAB', studentId: 'STU002', seatNum: 2 },
+      { seatId: 'SA-007', examId: 'EX-2026-002', room: 'AB-105-LAB', studentId: 'STU003', seatNum: 3 },
+      { seatId: 'SA-008', examId: 'EX-2026-004', room: 'AB-402', studentId: 'STU004', seatNum: 1 },
+      { seatId: 'SA-009', examId: 'EX-2026-005', room: 'KT-320', studentId: 'STU005', seatNum: 1 }
+    ],
+
+    attendance: [
+      { id: 'ATT-001', examId: 'EX-2026-001', studentId: 'STU001', status: 'PRESENT', time: '09:48 AM', remarks: 'Seat 1 Verified' },
+      { id: 'ATT-002', examId: 'EX-2026-001', studentId: 'STU002', status: 'PRESENT', time: '09:52 AM', remarks: 'Seat 2 Verified' },
+      { id: 'ATT-003', examId: 'EX-2026-001', studentId: 'STU003', status: 'LATE', time: '10:12 AM', remarks: 'Admitted 12m after bell' },
+      { id: 'ATT-004', examId: 'EX-2026-004', studentId: 'STU004', status: 'PRESENT', time: '09:50 AM', remarks: 'Hall Verified' },
+      { id: 'ATT-005', examId: 'EX-2026-005', studentId: 'STU005', status: 'PRESENT', time: '01:45 PM', remarks: 'Hall Verified' },
+      { id: 'ATT-006', examId: 'EX-2026-001', studentId: 'STU006', status: 'ABSENT', time: '—', remarks: 'Reported absent' }
+    ],
+
+    marks: [
+      { course: 'CSE221', studentId: 'STU001', type: 'THEORY', att: 6.5, asg: 4.5, q1: 13, q2: 14, q3: 12, quizAvg: 13.0, pres: 7.5, mid: 22.5, fin: 34.0, labRep: 0, labPerf: 0, total: 88.0, grade: 'A+' },
+      { course: 'CSE222', studentId: 'STU001', type: 'LAB', att: 9.0, asg: 0, q1: null, q2: null, q3: null, quizAvg: 0, pres: 0, mid: 0, fin: 33.0, labRep: 22.0, labPerf: 21.0, total: 85.0, grade: 'A+' },
+      { course: 'CSE223', studentId: 'STU001', type: 'THEORY', att: 6.0, asg: 4.0, q1: 11, q2: 12, q3: 13, quizAvg: 12.0, pres: 6.5, mid: 19.5, fin: 29.0, labRep: 0, labPerf: 0, total: 77.0, grade: 'A' },
+      { course: 'CSE221', studentId: 'STU002', type: 'THEORY', att: 6.0, asg: 4.0, q1: 12, q2: 11, q3: 10, quizAvg: 11.0, pres: 6.5, mid: 18.5, fin: 28.0, labRep: 0, labPerf: 0, total: 74.0, grade: 'A-' },
+      { course: 'CSE222', studentId: 'STU002', type: 'LAB', att: 8.5, asg: 0, q1: null, q2: null, q3: null, quizAvg: 0, pres: 0, mid: 0, fin: 30.5, labRep: 19.5, labPerf: 18.5, total: 77.0, grade: 'A' },
+      { course: 'CSE221', studentId: 'STU003', type: 'THEORY', att: 5.5, asg: 3.5, q1: 10, q2: 9, q3: 11, quizAvg: 10.0, pres: 5.5, mid: 16.0, fin: 26.5, labRep: 0, labPerf: 0, total: 67.0, grade: 'B+' },
+      { course: 'CSE224', studentId: 'STU003', type: 'LAB', att: 8.0, asg: 0, q1: null, q2: null, q3: null, quizAvg: 0, pres: 0, mid: 0, fin: 24.5, labRep: 16.0, labPerf: 15.5, total: 64.0, grade: 'B' },
+      { course: 'SWE211', studentId: 'STU004', type: 'THEORY', att: 6.5, asg: 4.5, q1: 12, q2: 13, q3: 11, quizAvg: 12.0, pres: 7.0, mid: 20.0, fin: 31.0, labRep: 0, labPerf: 0, total: 81.0, grade: 'A+' },
+      { course: 'EEE201', studentId: 'STU005', type: 'THEORY', att: 5.5, asg: 4.0, q1: 10, q2: 11, q3: 9, quizAvg: 10.0, pres: 6.0, mid: 17.5, fin: 29.0, labRep: 0, labPerf: 0, total: 72.0, grade: 'A-' },
+      { course: 'CSE221', studentId: 'STU006', type: 'THEORY', att: 3.0, asg: 2.0, q1: 5, q2: 4, q3: 6, quizAvg: 5.0, pres: 3.0, mid: 9.0, fin: 12.0, labRep: 0, labPerf: 0, total: 34.0, grade: 'F' }
+    ],
+
+    results: [
+      { resultId: 'RES-2026-001', studentId: 'STU001', semester: 5, gpa: 3.90, cgpa: 3.90, published: true },
+      { resultId: 'RES-2026-002', studentId: 'STU002', semester: 5, gpa: 3.58, cgpa: 3.58, published: true },
+      { resultId: 'RES-2026-003', studentId: 'STU003', semester: 5, gpa: 3.17, cgpa: 3.17, published: false },
+      { resultId: 'RES-2026-004', studentId: 'STU004', semester: 4, gpa: 4.00, cgpa: 4.00, published: true },
+      { resultId: 'RES-2026-005', studentId: 'STU005', semester: 6, gpa: 3.50, cgpa: 3.50, published: true },
+      { resultId: 'RES-2026-006', studentId: 'STU006', semester: 5, gpa: 0.00, cgpa: 0.00, published: false }
+    ],
+
+    applications: [
+      { id: 'APP-2026-001', studentId: 'STU001', type: 'RECHECK', course: 'CSE223', desc: 'Requesting script verification for CSE223 Midterm Q3 marking.', status: 'APPROVED', date: '2026-11-28', comments: 'Verified by Controller — +2 marks added' },
+      { id: 'APP-2026-002', studentId: 'STU002', type: 'MISSING_MARKS', course: 'CSE222', desc: 'Lab Report 4 evaluation marks were missing on initial draft sheet.', status: 'UNDER_REVIEW', date: '2026-11-30', comments: 'Forwarded to Pranto Protim Choudhury' },
+      { id: 'APP-2026-003', studentId: 'STU003', type: 'RECHECK', course: 'CSE221', desc: 'Requesting review of Quiz 2 average calculation.', status: 'PENDING', date: '2026-12-01', comments: 'Awaiting review by Examination Committee' },
+      { id: 'APP-2026-004', studentId: 'STU006', type: 'RETAKE', course: 'CSE221', desc: 'Applying for supplementary retake assessment due to documented medical absence.', status: 'PENDING', date: '2026-12-02', comments: 'Medical certificate attached; pending approval' }
+    ],
+
+    history: [
+      { id: 'AUD-1010', time: '12/02/2026 04:30 PM', category: 'GRIEVANCE', desc: 'Application APP-2026-004 (RETAKE for CSE221) submitted by Rakibul Islam (STU006)', initiator: 'STUDENT (Rakibul Islam)', details: '' },
+      { id: 'AUD-1009', time: '12/02/2026 02:15 PM', category: 'RESULTS', desc: 'Officially published Semester 5 results batch for verified examinees (STU001, STU002)', initiator: 'ADMIN (Mr. Md. Ashraful Islam Talukder)', details: '' },
+      { id: 'AUD-1008', time: '12/01/2026 11:40 AM', category: 'ASSESSMENT', desc: 'Recorded THEORY & LAB evaluation scores across CSE221, CSE222, CSE223, CSE224', initiator: 'TEACHER (Pranto Protim Choudhury)', details: '' },
+      { id: 'AUD-1007', time: '11/30/2026 03:20 PM', category: 'GRIEVANCE', desc: 'Application APP-2026-001 (CSE223 RECHECK) approved with +2 mark adjustment', initiator: 'ADMIN (Mr. Md. Ashraful Islam Talukder)', details: '' },
+      { id: 'AUD-1006', time: '11/29/2026 10:15 AM', category: 'ATTENDANCE', desc: 'Verified hall attendance roll-call for EX-2026-001 (KT-320): 4 Present, 1 Late, 1 Absent', initiator: 'TEACHER (Pranto Protim Choudhury)', details: '' },
+      { id: 'AUD-1005', time: '11/28/2026 04:05 PM', category: 'SCHEDULING', desc: 'Scheduled 5 conflict-free examination slots (EX-2026-001 through EX-2026-005)', initiator: 'COORDINATOR (Dewan Mamun Raza)', details: '' },
+      { id: 'AUD-1004', time: '11/27/2026 01:10 PM', category: 'FACILITY', desc: 'Registered 4 examination venues (KT-320, KT-321, AB-402, AB-105-LAB) and seat maps', initiator: 'COORDINATOR (Dewan Mamun Raza)', details: '' },
+      { id: 'AUD-1003', time: '11/26/2026 11:00 AM', category: 'CURRICULUM', desc: 'Configured 6 curriculum courses supporting Theory (100) & Lab (1.5 cr) distributions', initiator: 'COORDINATOR (Dewan Mamun Raza)', details: '' },
+      { id: 'AUD-1002', time: '11/25/2026 09:45 AM', category: 'STUDENT', desc: 'Enrolled 6 demonstration student examinees across CSE, SWE, and EEE departments', initiator: 'ADMIN (Mr. Md. Ashraful Islam Talukder)', details: '' },
+      { id: 'AUD-1001', time: '11/24/2026 09:00 AM', category: 'DEPARTMENT', desc: 'Initialized academic departments: CSE, SWE, EEE with degree programs', initiator: 'ADMIN (Mr. Md. Ashraful Islam Talukder)', details: '' }
+    ]
+  };
+}
+
+const initialSample = createSampleDataset();
+
 const State = {
   theme: 'light',
   currentRole: 'ADMIN', // 'ADMIN', 'COORDINATOR', 'TEACHER', 'STUDENT'
   activeScreen: 'overview',
   sidebarCollapsed: false,
 
-  // User Accounts for Persona Authentication & Roleplay
-  users: [
-    { id: 'ADMIN001', name: 'Mr. Md. Ashraful Islam Talukder', email: 'ashrafulislam.cse@diu.edu.bd', role: 'ADMIN', designation: 'Examination Controller', active: true, created: '2026-11-10' },
-    { id: 'COORD001', name: 'Dewan Mamun Raza', email: 'dewan.cse@diu.edu.bd', role: 'COORDINATOR', designation: 'Department Coordinator', active: true, created: '2026-11-10' },
-    { id: 'TCH001', name: 'Pranto Protim Choudhury', email: 'prantoprotimchoudhury.cse@diu.edu.bd', role: 'TEACHER', designation: 'Faculty / Invigilator', active: true, created: '2026-11-10' },
-    { id: 'STU001', name: 'Fatin Sharhad', email: '252-15-869@diu.edu.bd', role: 'STUDENT', designation: 'Student Examinee', active: true, created: '2026-11-10' }
-  ],
-
-  // Students — Clean initial state (user will input their own entries)
-  students: [],
-
-  // Departments — Clean initial state (user will input their own entries)
-  departments: [],
-
-  // Courses — Clean initial state (user will input their own entries)
-  courses: [],
-
-  // Examination Rooms — Clean initial state (user will input their own entries)
-  rooms: [],
-
-  // Exams — Clean initial state (user will input their own entries)
-  exams: [],
-
-  // Seat Assignments — Clean initial state (user will input their own entries)
-  seats: [],
-
-  // Attendance Records — Clean initial state (user will input their own entries)
-  attendance: [],
-
-  // Assessment Marks — Clean initial state (user will input their own entries)
-  marks: [],
-
-  // Results — Clean initial state (user will input their own entries)
-  results: [],
-
-  // Applications — Clean initial state (user will input their own entries)
-  applications: [],
-
-  // Audit History — Clean initial state (user will input their own entries)
-  history: []
+  users: initialSample.users,
+  students: initialSample.students,
+  departments: initialSample.departments,
+  courses: initialSample.courses,
+  rooms: initialSample.rooms,
+  exams: initialSample.exams,
+  seats: initialSample.seats,
+  attendance: initialSample.attendance,
+  marks: initialSample.marks,
+  results: initialSample.results,
+  applications: initialSample.applications,
+  history: initialSample.history
 };
 
 // ==========================================================================
@@ -500,6 +588,8 @@ function applyRoleNavigationVisibility() {
   const activeEl = document.querySelector(`.nav-item[data-screen="${State.activeScreen}"]`);
   if (activeEl && activeEl.style.display === 'none') {
     switchScreen('overview');
+  } else {
+    renderActiveScreen();
   }
 }
 
@@ -1456,10 +1546,11 @@ function processSemesterResults() {
       res.gpa = avgGpa;
       res.cgpa = avgGpa;
     } else {
+      const stuObj = State.students.find(s => s.id === sid);
       State.results.push({
         resultId: `RES-2026-00${State.results.length + 1}`,
         studentId: sid,
-        semester: 5,
+        semester: stuObj ? stuObj.semester : 5,
         gpa: avgGpa,
         cgpa: avgGpa,
         published: false
@@ -1972,6 +2063,51 @@ function toggleTheme() {
 function triggerLocalBackup() {
   logAudit('SYSTEM', 'Created local data snapshot backup in ./backup/');
   showToast('Creating local data snapshot backup in ./backup/...', 'toast-success');
+}
+
+function loadSampleDataset(showNotification = true) {
+  const fresh = createSampleDataset();
+  State.users = fresh.users;
+  State.students = fresh.students;
+  State.departments = fresh.departments;
+  State.courses = fresh.courses;
+  State.rooms = fresh.rooms;
+  State.exams = fresh.exams;
+  State.seats = fresh.seats;
+  State.attendance = fresh.attendance;
+  State.marks = fresh.marks;
+  State.results = fresh.results;
+  State.applications = fresh.applications;
+  State.history = fresh.history;
+
+  logAudit('SYSTEM', 'Restored full institutional demonstration sample dataset (6 students, 6 courses, 5 exams, 10 marks)');
+  refreshDatalists();
+  updateAuditBadge();
+  renderActiveScreen();
+  if (showNotification) {
+    showToast('Sample demonstration dataset loaded across all modules!', 'toast-success');
+  }
+}
+
+function clearWorkspaceData() {
+  if (!confirm('Clear all current sample records and switch to an empty workspace? (You can restore the sample dataset anytime.)')) return;
+
+  State.students = [];
+  State.departments = [];
+  State.courses = [];
+  State.rooms = [];
+  State.exams = [];
+  State.seats = [];
+  State.attendance = [];
+  State.marks = [];
+  State.results = [];
+  State.applications = [];
+
+  logAudit('SYSTEM', 'Cleared workspace records to clean blank state for manual demonstration');
+  refreshDatalists();
+  updateAuditBadge();
+  renderActiveScreen();
+  showToast('Workspace cleared. Ready for live manual data entry.', 'toast-info');
 }
 
 // Helper: Refresh Dynamic Datalists & Form Selects

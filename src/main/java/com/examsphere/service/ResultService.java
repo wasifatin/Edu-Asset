@@ -26,7 +26,9 @@ public class ResultService {
     private ResultService() {
         this.storage = FileStorageService.getInstance();
         this.results = new ArrayList<>(storage.loadResults());
-        // Clean initial state: users input and calculate their own results
+        if (this.results.isEmpty()) {
+            seedInitialResults();
+        }
     }
 
     public static synchronized ResultService getInstance() {
@@ -36,25 +38,60 @@ public class ResultService {
         return instance;
     }
 
+    public synchronized void resetToSampleData() {
+        this.results.clear();
+        seedInitialResults();
+    }
+
     private void seedInitialResults() {
         Result r1 = new Result("RES-2026-001", "STU001", 5);
-        r1.addCourseResult("CSE221", "A+", 4.00, 3);
-        r1.addCourseResult("CSE222", "A", 3.75, 1);
-        r1.setCgpa(3.92);
+        r1.addCourseResult("CSE221", "A+", 4.00, 3.0);
+        r1.addCourseResult("CSE222", "A+", 4.00, 1.5);
+        r1.addCourseResult("CSE223", "A", 3.75, 3.0);
+        r1.setCgpa(r1.getGpa());
         r1.setPublished(true);
         r1.setPublishedBy("ADMIN001");
-        r1.setPublishDate("2026-11-10");
+        r1.setPublishDate("2026-12-02");
 
         Result r2 = new Result("RES-2026-002", "STU002", 5);
-        r2.addCourseResult("CSE221", "A-", 3.50, 3);
-        r2.addCourseResult("CSE222", "B+", 3.25, 1);
-        r2.setCgpa(3.45);
+        r2.addCourseResult("CSE221", "A-", 3.50, 3.0);
+        r2.addCourseResult("CSE222", "A", 3.75, 1.5);
+        r2.setCgpa(r2.getGpa());
         r2.setPublished(true);
         r2.setPublishedBy("ADMIN001");
-        r2.setPublishDate("2026-11-10");
+        r2.setPublishDate("2026-12-02");
+
+        Result r3 = new Result("RES-2026-003", "STU003", 5);
+        r3.addCourseResult("CSE221", "B+", 3.25, 3.0);
+        r3.addCourseResult("CSE224", "B", 3.00, 1.5);
+        r3.setCgpa(r3.getGpa());
+        r3.setPublished(false);
+
+        Result r4 = new Result("RES-2026-004", "STU004", 4);
+        r4.addCourseResult("SWE211", "A+", 4.00, 3.0);
+        r4.setCgpa(r4.getGpa());
+        r4.setPublished(true);
+        r4.setPublishedBy("ADMIN001");
+        r4.setPublishDate("2026-12-02");
+
+        Result r5 = new Result("RES-2026-005", "STU005", 6);
+        r5.addCourseResult("EEE201", "A-", 3.50, 3.0);
+        r5.setCgpa(r5.getGpa());
+        r5.setPublished(true);
+        r5.setPublishedBy("ADMIN001");
+        r5.setPublishDate("2026-12-02");
+
+        Result r6 = new Result("RES-2026-006", "STU006", 5);
+        r6.addCourseResult("CSE221", "F", 0.00, 3.0);
+        r6.setCgpa(r6.getGpa());
+        r6.setPublished(false);
 
         results.add(r1);
         results.add(r2);
+        results.add(r3);
+        results.add(r4);
+        results.add(r5);
+        results.add(r6);
         storage.saveResults(results);
     }
 

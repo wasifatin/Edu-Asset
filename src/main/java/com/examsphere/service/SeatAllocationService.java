@@ -27,7 +27,9 @@ public class SeatAllocationService {
         this.storage = FileStorageService.getInstance();
         this.rooms = new ArrayList<>(storage.loadRooms());
         this.seatAssignments = new ArrayList<>(storage.loadSeatAssignments());
-        // Clean initial state: users input their own rooms and seat plans
+        if (this.rooms.isEmpty()) {
+            seedInitialRooms();
+        }
     }
 
     public static synchronized SeatAllocationService getInstance() {
@@ -35,6 +37,12 @@ public class SeatAllocationService {
             instance = new SeatAllocationService();
         }
         return instance;
+    }
+
+    public synchronized void resetToSampleData() {
+        this.rooms.clear();
+        this.seatAssignments.clear();
+        seedInitialRooms();
     }
 
     private void seedInitialRooms() {
@@ -47,20 +55,32 @@ public class SeatAllocationService {
         r2.addFacility("Air Conditioned");
         r2.addFacility("CCTV Surveillance");
 
-        ExamRoom r3 = new ExamRoom("AB-402", "Academic Building 4", 50);
+        ExamRoom r3 = new ExamRoom("AB-402", "Academic Building 4", 60);
         r3.addFacility("Projector");
+        r3.addFacility("Smart Board");
         r3.addFacility("CCTV Surveillance");
+
+        ExamRoom r4 = new ExamRoom("AB-105-LAB", "Academic Building 1 (CS Lab)", 30);
+        r4.addFacility("30 Workstations");
+        r4.addFacility("Projector");
+        r4.addFacility("Air Conditioned");
 
         rooms.add(r1);
         rooms.add(r2);
         rooms.add(r3);
+        rooms.add(r4);
         storage.saveRooms(rooms);
 
-        // Seed some initial seat assignments for EX-2026-001
-        SeatAssignment sa1 = new SeatAssignment("SA-001", "EX-2026-001", "KT-320", "STU001", 1);
-        SeatAssignment sa2 = new SeatAssignment("SA-002", "EX-2026-001", "KT-320", "STU002", 2);
-        seatAssignments.add(sa1);
-        seatAssignments.add(sa2);
+        // Seed sample seat assignments across scheduled exams
+        seatAssignments.add(new SeatAssignment("SA-001", "EX-2026-001", "KT-320", "STU001", 1));
+        seatAssignments.add(new SeatAssignment("SA-002", "EX-2026-001", "KT-320", "STU002", 2));
+        seatAssignments.add(new SeatAssignment("SA-003", "EX-2026-001", "KT-320", "STU003", 3));
+        seatAssignments.add(new SeatAssignment("SA-004", "EX-2026-001", "KT-320", "STU006", 4));
+        seatAssignments.add(new SeatAssignment("SA-005", "EX-2026-002", "AB-105-LAB", "STU001", 1));
+        seatAssignments.add(new SeatAssignment("SA-006", "EX-2026-002", "AB-105-LAB", "STU002", 2));
+        seatAssignments.add(new SeatAssignment("SA-007", "EX-2026-002", "AB-105-LAB", "STU003", 3));
+        seatAssignments.add(new SeatAssignment("SA-008", "EX-2026-004", "AB-402", "STU004", 1));
+        seatAssignments.add(new SeatAssignment("SA-009", "EX-2026-005", "KT-320", "STU005", 1));
         storage.saveSeatAssignments(seatAssignments);
     }
 

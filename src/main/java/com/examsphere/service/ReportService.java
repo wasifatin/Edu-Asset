@@ -62,7 +62,7 @@ public class ReportService {
     }
 
     public double getPassPercentage() {
-        List<Result> results = ResultService.getInstance().getPublishedResults();
+        List<Result> results = ResultService.getInstance().getResultsBySemester(0);
         if (results.isEmpty()) return 92.5;
         long passed = results.stream().filter(r -> r.getGpa() >= 2.0).count();
         return Math.round((passed * 100.0 / results.size()) * 10.0) / 10.0;
@@ -73,10 +73,32 @@ public class ReportService {
     }
 
     public Map<String, Double> getDepartmentPerformance() {
+        Map<String, Double> sumMap = new HashMap<>();
+        Map<String, Integer> countMap = new HashMap<>();
+
+        List<Result> allResults = ResultService.getInstance().getResultsBySemester(0);
+        for (Result r : allResults) {
+            Student stu = StudentService.getInstance().getStudentById(r.getStudentId());
+            if (stu != null && stu.getDepartment() != null) {
+                String dept = stu.getDepartment();
+                sumMap.put(dept, sumMap.getOrDefault(dept, 0.0) + r.getCgpa());
+                countMap.put(dept, countMap.getOrDefault(dept, 0) + 1);
+            }
+        }
+
+        if (sumMap.isEmpty()) {
+            Map<String, Double> defaults = new HashMap<>();
+            defaults.put("CSE", 3.42);
+            defaults.put("SWE", 3.55);
+            defaults.put("EEE", 3.28);
+            return defaults;
+        }
+
         Map<String, Double> deptGpa = new HashMap<>();
-        deptGpa.put("CSE", 3.42);
-        deptGpa.put("SWE", 3.55);
-        deptGpa.put("EEE", 3.28);
+        for (String dept : sumMap.keySet()) {
+            double avg = sumMap.get(dept) / countMap.get(dept);
+            deptGpa.put(dept, Math.round(avg * 100.0) / 100.0);
+        }
         return deptGpa;
     }
 

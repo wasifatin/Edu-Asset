@@ -2,6 +2,7 @@ package com.examsphere.ui;
 
 import com.examsphere.components.CustomButton;
 import com.examsphere.components.RoundedPanel;
+import com.examsphere.service.SampleDataInitializer;
 import com.examsphere.storage.FileStorageService;
 import com.examsphere.util.Constants;
 import com.examsphere.util.ThemeManager;
@@ -116,6 +117,44 @@ public class SettingsPanel extends JPanel {
 
         backupCard.add(backupBody, BorderLayout.CENTER);
         content.add(backupCard);
+        content.add(Box.createVerticalStrut(Constants.SPACING));
+
+        // 2.5 Demonstration Sample Datasets Card
+        RoundedPanel sampleCard = new RoundedPanel(Constants.CARD_RADIUS, theme.getMainSurface());
+        sampleCard.setLayout(new BorderLayout(Constants.SPACING, Constants.SPACING));
+        sampleCard.setBorder(new EmptyBorder(Constants.SPACING, Constants.SPACING, Constants.SPACING, Constants.SPACING));
+        sampleCard.setMaximumSize(new Dimension(Integer.MAX_VALUE, 150));
+
+        JLabel sampleHeader = new JLabel("Demonstration Sample Datasets (DIU Spring 2026 Showcase)");
+        sampleHeader.setFont(theme.getBoldFont(16));
+        sampleHeader.setForeground(theme.getPrimaryText());
+        sampleCard.add(sampleHeader, BorderLayout.NORTH);
+
+        JPanel sampleBody = new JPanel(new FlowLayout(FlowLayout.LEFT, 16, 10));
+        sampleBody.setOpaque(false);
+
+        JLabel sampleDesc = new JLabel("Restore 6 students, 6 Theory/Lab courses (1.5 & 3.0 cr), 5 exams, marks, results & grievances.");
+        sampleDesc.setFont(theme.getFont(14));
+        sampleDesc.setForeground(theme.getSecondaryText());
+        sampleBody.add(sampleDesc);
+
+        CustomButton restoreSampleBtn = new CustomButton("↻ Restore Sample Dataset", theme.getPrimaryAccent(), Color.WHITE);
+        restoreSampleBtn.addActionListener(e -> {
+            int confirm = JOptionPane.showConfirmDialog(mainFrame,
+                    "Restore all modules to the clean DIU Spring 2026 demonstration dataset?\nAny custom manual entries not backed up will be replaced.",
+                    "Confirm Restore Sample Dataset", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
+            if (confirm == JOptionPane.YES_OPTION) {
+                SampleDataInitializer.restoreAllSampleDatasets();
+                theme.notifyThemeChanged(); // Rebuilds all panels with refreshed data
+                JOptionPane.showMessageDialog(mainFrame,
+                        "All demonstration datasets have been restored cleanly across every module!",
+                        "Sample Data Restored", JOptionPane.INFORMATION_MESSAGE);
+            }
+        });
+        sampleBody.add(restoreSampleBtn);
+
+        sampleCard.add(sampleBody, BorderLayout.CENTER);
+        content.add(sampleCard);
         content.add(Box.createVerticalStrut(Constants.SPACING));
 
         // 3. About & Institutional Credentials Card
