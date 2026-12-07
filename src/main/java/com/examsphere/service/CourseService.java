@@ -141,6 +141,12 @@ public class CourseService {
         }
     }
 
+    public synchronized void deleteDepartment(String deptId) {
+        if (deptId == null) return;
+        departments.removeIf(d -> d.getDepartmentId().equalsIgnoreCase(deptId.trim()));
+        storage.saveDepartments(departments);
+    }
+
     public synchronized List<Department> getAllDepartments() {
         return new ArrayList<>(departments);
     }

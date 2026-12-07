@@ -152,6 +152,24 @@ public class SeatAllocationService {
         return Math.max(0, room.getCapacity() - occupied);
     }
 
+    public synchronized void deleteRoom(String roomId) {
+        if (roomId == null) return;
+        rooms.removeIf(r -> r.getRoomId().equalsIgnoreCase(roomId.trim()));
+        storage.saveRooms(rooms);
+    }
+
+    public synchronized void updateSeatAssignment(String examId, String studentId, String newRoomId, int newSeatNumber) {
+        if (examId == null || studentId == null) return;
+        for (SeatAssignment sa : seatAssignments) {
+            if (examId.equalsIgnoreCase(sa.getExamId()) && studentId.equalsIgnoreCase(sa.getStudentId())) {
+                sa.setRoomId(newRoomId);
+                sa.setSeatNumber(newSeatNumber);
+                storage.saveSeatAssignments(seatAssignments);
+                return;
+            }
+        }
+    }
+
     public synchronized void removeAllocation(String examId) {
         if (examId == null) return;
         seatAssignments.removeIf(s -> examId.equalsIgnoreCase(s.getExamId()));

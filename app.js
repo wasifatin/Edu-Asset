@@ -981,6 +981,7 @@ function renderStudents() {
           <td><span class="badge ${s.active ? 'badge-success' : 'badge-danger'}">${s.active ? 'ACTIVE' : 'INACTIVE'}</span></td>
           <td>
             <div style="display: flex; gap: 6px;">
+              <button class="btn btn-primary btn-sm" onclick="openEditStudentModal('${s.id}')" title="Update Student Record">Update</button>
               <button class="btn btn-secondary btn-sm" onclick="deactivateStudent('${s.id}')">Toggle</button>
               <button class="btn btn-danger btn-sm" onclick="deleteStudent('${s.id}')" title="Delete Student Record">Delete</button>
             </div>
@@ -1048,7 +1049,10 @@ function renderDepartments() {
           <td>${c.teacher || 'Unassigned'}</td>
           <td><span class="badge ${c.type === 'LAB' ? 'badge-success' : 'badge-warning'}">${c.type || 'THEORY'}</span></td>
           <td>
-            <button class="btn btn-danger btn-sm" onclick="deleteCourse('${c.code}')" title="Delete Course">Delete</button>
+            <div style="display: flex; gap: 6px;">
+              <button class="btn btn-primary btn-sm" onclick="openEditCourseModal('${c.code}')" title="Update Course">Update</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteCourse('${c.code}')" title="Delete Course">Delete</button>
+            </div>
           </td>
         </tr>
       `).join('');
@@ -1076,7 +1080,10 @@ function renderDepartments() {
           <td>${d.programs || '—'}</td>
           <td>${dynamicCount} Courses</td>
           <td>
-            <button class="btn btn-danger btn-sm" onclick="deleteDepartment('${d.id}')" title="Delete Department">Delete</button>
+            <div style="display: flex; gap: 6px;">
+              <button class="btn btn-primary btn-sm" onclick="openEditDeptModal('${d.id}')" title="Update Department">Update</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteDepartment('${d.id}')" title="Delete Department">Delete</button>
+            </div>
           </td>
         </tr>
       `;
@@ -1142,6 +1149,7 @@ function renderExams() {
           <td><span class="badge ${e.status === 'CANCELLED' ? 'badge-danger' : 'badge-success'}">${e.status}</span></td>
           <td>
             <div style="display: flex; gap: 6px;">
+              <button class="btn btn-primary btn-sm" onclick="openEditExamModal('${e.id}')" title="Update Exam Slot">Update</button>
               ${e.status !== 'CANCELLED' ? `<button class="btn btn-warning btn-sm" onclick="cancelExamSlot('${e.id}')">Cancel</button>` : ''}
               <button class="btn btn-danger btn-sm" onclick="deleteExam('${e.id}')" title="Delete Exam Slot">Delete</button>
             </div>
@@ -1176,8 +1184,9 @@ function deleteExam(id) {
 }
 
 // Conflict Detection Engine
-function checkSchedulingConflict(room, date, start, end, invigilator) {
+function checkSchedulingConflict(room, date, start, end, invigilator, excludeExamId = null) {
   for (let e of State.exams) {
+    if (excludeExamId && e.id === excludeExamId) continue;
     if (e.status === 'CANCELLED') continue;
     if (e.date === date) {
       const overlaps = (start < e.endTime && end > e.startTime);
@@ -1218,7 +1227,10 @@ function renderRoomsAndSeating() {
           <td><span class="badge ${r.available ? 'badge-success' : 'badge-danger'}">${r.available ? 'AVAILABLE' : 'MAINTENANCE'}</span></td>
           <td>${r.facilities || 'Standard'}</td>
           <td>
-            <button class="btn btn-danger btn-sm" onclick="deleteRoom('${r.id}')" title="Delete Room">Delete</button>
+            <div style="display: flex; gap: 6px;">
+              <button class="btn btn-primary btn-sm" onclick="openEditRoomModal('${r.id}')" title="Update Room">Update</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteRoom('${r.id}')" title="Delete Room">Delete</button>
+            </div>
           </td>
         </tr>
       `).join('');
@@ -1229,9 +1241,9 @@ function renderRoomsAndSeating() {
     if (State.seats.length === 0) {
       seatingTbody.innerHTML = `
         <tr>
-          <td colspan="5" class="table-empty-cell">
+          <td colspan="6" class="table-empty-cell">
             <p>No seat assignments generated yet.</p>
-            <small>Examinee seat allocations will appear here once configured.</small>
+            <small>Click "+ Assign Seat" above to configure examinee seat allocations.</small>
           </td>
         </tr>
       `;
@@ -1245,11 +1257,28 @@ function renderRoomsAndSeating() {
             <td>${stu ? stu.name : 'N/A'}</td>
             <td>${s.room}</td>
             <td>${s.examId}</td>
+            <td>
+              <div style="display: flex; gap: 6px;">
+                <button class="btn btn-primary btn-sm" onclick="openEditSeatModal('${s.seatId}')" title="Update Seat Assignment">Update</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteSeat('${s.seatId}')" title="Remove Seat Assignment">Delete</button>
+              </div>
+            </td>
           </tr>
         `;
       }).join('');
     }
   }
+}
+
+function deleteSeat(seatId) {
+  const s = State.seats.find(x => x.seatId === seatId);
+  if (!s) return;
+  if (!confirm(`Are you sure you want to remove Seat ${s.seatNum} for ${s.studentId}?`)) return;
+
+  State.seats = State.seats.filter(x => x.seatId !== seatId);
+  logAudit('FACILITY', `Removed seat assignment ${seatId} (Seat ${s.seatNum} — ${s.studentId})`);
+  renderRoomsAndSeating();
+  showToast(`Seat assignment ${seatId} removed.`, 'toast-warning');
 }
 
 function deleteRoom(id) {
@@ -1279,7 +1308,7 @@ function renderAttendance() {
     if (State.students.length === 0 && State.attendance.length === 0) {
       tbody.innerHTML = `
         <tr>
-          <td colspan="6" class="table-empty-cell">
+          <td colspan="7" class="table-empty-cell">
             <p>No examinees or attendance records found.</p>
             <small>Click "+ Record Attendance" or register students to begin roll-call verification.</small>
           </td>
@@ -1289,6 +1318,7 @@ function renderAttendance() {
       tbody.innerHTML = State.students.map(s => {
         const rec = State.attendance.find(a => a.studentId === s.id);
         const status = rec ? rec.status : 'ABSENT';
+        const remarks = rec ? (rec.remarks || 'Standard') : 'Unmarked';
         const time = rec ? rec.time : '—';
         const badgeClass = status === 'PRESENT' ? 'badge-success' : (status === 'LATE' ? 'badge-warning' : 'badge-danger');
 
@@ -1298,12 +1328,14 @@ function renderAttendance() {
             <td>${s.name}</td>
             <td>${s.department}</td>
             <td><span class="badge ${badgeClass}">${status}</span></td>
+            <td>${remarks}</td>
             <td>${time}</td>
             <td>
               <div style="display: flex; gap: 6px; flex-wrap: wrap;">
                 <button class="btn btn-success btn-sm" onclick="markStudentAttendance('${s.id}', 'PRESENT')">Present</button>
                 <button class="btn btn-warning btn-sm" onclick="markStudentAttendance('${s.id}', 'LATE')">Late</button>
                 <button class="btn btn-danger btn-sm" onclick="markStudentAttendance('${s.id}', 'ABSENT')">Absent</button>
+                <button class="btn btn-primary btn-sm" onclick="openEditAttendanceModal('${s.id}')" title="Update Attendance & Remarks">Update</button>
                 ${rec ? `<button class="btn btn-secondary btn-sm" onclick="deleteAttendance('${s.id}')" title="Clear Record">Clear</button>` : ''}
               </div>
             </td>
@@ -1316,15 +1348,17 @@ function renderAttendance() {
         return `
           <tr>
             <td><strong>${a.studentId}</strong></td>
-            <td>${a.remarks || 'Examinee'}</td>
+            <td>Examinee (${a.examId})</td>
             <td>${a.examId}</td>
             <td><span class="badge ${badgeClass}">${a.status}</span></td>
+            <td>${a.remarks || 'Verified'}</td>
             <td>${a.time}</td>
             <td>
               <div style="display: flex; gap: 6px; flex-wrap: wrap;">
                 <button class="btn btn-success btn-sm" onclick="markStudentAttendance('${a.studentId}', 'PRESENT')">Present</button>
                 <button class="btn btn-warning btn-sm" onclick="markStudentAttendance('${a.studentId}', 'LATE')">Late</button>
                 <button class="btn btn-danger btn-sm" onclick="markStudentAttendance('${a.studentId}', 'ABSENT')">Absent</button>
+                <button class="btn btn-primary btn-sm" onclick="openEditAttendanceModal('${a.studentId}')" title="Update Attendance & Remarks">Update</button>
                 <button class="btn btn-secondary btn-sm" onclick="deleteAttendance('${a.studentId}')" title="Clear Record">Clear</button>
               </div>
             </td>
@@ -1378,8 +1412,9 @@ function renderInvigilators() {
     if (teachers.length === 0) {
       tbody.innerHTML = `
         <tr>
-          <td colspan="7" class="table-empty-cell">
+          <td colspan="8" class="table-empty-cell">
             <p>No invigilators found.</p>
+            <small>Click "+ Add Faculty" above to provision a faculty invigilator.</small>
           </td>
         </tr>
       `;
@@ -1395,6 +1430,12 @@ function renderInvigilators() {
             <td>${assigned ? `<span class="badge badge-info">${assigned.id} (${assigned.course})</span>` : 'Available'}</td>
             <td>${assigned ? assigned.room : '—'}</td>
             <td>${assigned ? assigned.date + ' @ ' + assigned.startTime : '—'}</td>
+            <td>
+              <div style="display: flex; gap: 6px;">
+                <button class="btn btn-primary btn-sm" onclick="openEditInvigilatorModal('${t.id}')" title="Update Faculty / Assign Exam Duty">Update</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteUser('${t.id}')" title="Remove Faculty">Delete</button>
+              </div>
+            </td>
           </tr>
         `;
       }).join('');
@@ -1495,7 +1536,7 @@ function renderMarks() {
             <td><span class="badge badge-success">${m.grade}</span></td>
             <td>
               <div style="display: flex; gap: 6px;">
-                <button class="btn btn-primary btn-sm" onclick="openMarksModal('${m.studentId}', '${m.course}')">Edit</button>
+                <button class="btn btn-primary btn-sm" onclick="openMarksModal('${m.studentId}', '${m.course}')">Update</button>
                 <button class="btn btn-danger btn-sm" onclick="deleteMarks('${m.studentId}', '${m.course}')" title="Delete Marks">Delete</button>
               </div>
             </td>
@@ -1536,6 +1577,8 @@ function deleteMarks(studentId, course) {
 
 function openNewMarksModal() {
   document.getElementById('marks-modal-title').textContent = 'Record Assessment Marks';
+  const submitBtn = document.getElementById('marks-submit-btn');
+  if (submitBtn) submitBtn.textContent = 'Save Assessment';
   document.getElementById('marks-student-id').value = '';
   const firstCourse = State.courses.length > 0 ? State.courses[0] : null;
   const courseCode = firstCourse ? firstCourse.code : 'CSE221';
@@ -1575,7 +1618,9 @@ function openMarksModal(studentId, courseCode) {
 
   const scheme = m ? (m.type || 'THEORY') : (courseObj ? (courseObj.type || 'THEORY') : 'THEORY');
 
-  document.getElementById('marks-modal-title').textContent = `Edit Marks — ${stu ? stu.name : studentId} (${targetCourse})`;
+  document.getElementById('marks-modal-title').textContent = `Update Marks — ${stu ? stu.name : studentId} (${targetCourse})`;
+  const submitBtn = document.getElementById('marks-submit-btn');
+  if (submitBtn) submitBtn.textContent = m ? 'Update Assessment' : 'Save Assessment';
   document.getElementById('marks-student-id').value = studentId;
   document.getElementById('marks-course-code').value = targetCourse;
 
@@ -1640,6 +1685,7 @@ function renderResults() {
             <td>
               <div style="display: flex; gap: 6px;">
                 <button class="btn btn-secondary btn-sm" onclick="viewTranscript('${r.studentId}')">Transcript</button>
+                <button class="btn btn-primary btn-sm" onclick="openEditResultModal('${r.resultId}')" title="Update Semester Result">Update</button>
                 <button class="btn btn-danger btn-sm" onclick="deleteResult('${r.resultId}')" title="Delete Result">Delete</button>
               </div>
             </td>
@@ -1862,6 +1908,7 @@ function renderApplications() {
                 <button class="btn btn-success btn-sm" onclick="decideApp('${a.id}', 'APPROVED')">Approve</button>
                 <button class="btn btn-danger btn-sm" onclick="decideApp('${a.id}', 'REJECTED')">Reject</button>
               ` : ''}
+              <button class="btn btn-primary btn-sm" onclick="openEditAppModal('${a.id}')" title="Update / Review Application">Update</button>
               <button class="btn btn-secondary btn-sm" onclick="deleteApplication('${a.id}')" title="Delete Application">Delete</button>
             </div>
           </td>
@@ -2132,7 +2179,10 @@ function renderHistory() {
             <td>${h.desc}</td>
             <td>${h.initiator}</td>
             <td>
-              <button class="btn btn-secondary btn-sm" onclick="deleteHistoryEntry('${h.id}')" title="Remove this log entry">Remove</button>
+              <div style="display: flex; gap: 6px;">
+                <button class="btn btn-primary btn-sm" onclick="openEditHistoryModal('${h.id}')" title="Update this audit entry">Update</button>
+                <button class="btn btn-secondary btn-sm" onclick="deleteHistoryEntry('${h.id}')" title="Remove this log entry">Remove</button>
+              </div>
             </td>
           </tr>
         `;
@@ -2199,18 +2249,57 @@ function exportAuditTrail() {
 function renderUsers() {
   const tbody = document.getElementById('users-table-tbody');
   if (tbody) {
-    tbody.innerHTML = State.users.map(u => `
-      <tr>
-        <td><strong>${u.id}</strong></td>
-        <td>${u.name}</td>
-        <td>${u.email}</td>
-        <td><span class="badge badge-info">${u.role}</span></td>
-        <td>${u.designation}</td>
-        <td><span class="badge ${u.active ? 'badge-success' : 'badge-danger'}">${u.active ? 'ACTIVE' : 'DEACTIVATED'}</span></td>
-        <td>${u.created}</td>
-      </tr>
-    `).join('');
+    if (State.users.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="8" class="table-empty-cell">
+            <p>No user accounts configured.</p>
+            <small>Click "+ Provision User" above to add an account.</small>
+          </td>
+        </tr>
+      `;
+    } else {
+      tbody.innerHTML = State.users.map(u => `
+        <tr>
+          <td><strong>${u.id}</strong></td>
+          <td>${u.name}</td>
+          <td>${u.email}</td>
+          <td><span class="badge badge-info">${u.role}</span></td>
+          <td>${u.designation}</td>
+          <td><span class="badge ${u.active ? 'badge-success' : 'badge-danger'}">${u.active ? 'ACTIVE' : 'DEACTIVATED'}</span></td>
+          <td>${u.created}</td>
+          <td>
+            <div style="display: flex; gap: 6px;">
+              <button class="btn btn-primary btn-sm" onclick="openEditUserModal('${u.id}')" title="Update Account">Update</button>
+              <button class="btn btn-secondary btn-sm" onclick="toggleUserStatus('${u.id}')" title="Toggle Active Status">Toggle</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteUser('${u.id}')" title="Delete User">Delete</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
   }
+}
+
+function toggleUserStatus(userId) {
+  const u = State.users.find(x => x.id === userId);
+  if (!u) return;
+  u.active = !u.active;
+  logAudit('AUTH', `Toggled user account status: ${u.name} (${u.id}) to ${u.active ? 'ACTIVE' : 'DEACTIVATED'}`);
+  renderUsers();
+  showToast(`User ${u.name} status set to ${u.active ? 'ACTIVE' : 'DEACTIVATED'}.`, 'toast-success');
+}
+
+function deleteUser(userId) {
+  const u = State.users.find(x => x.id === userId);
+  if (!u) return;
+  if (!confirm(`Are you sure you want to remove user account '${u.name}' (${userId})?`)) return;
+
+  State.users = State.users.filter(x => x.id !== userId);
+  logAudit('AUTH', `Removed user account: ${u.name} (${userId})`);
+  renderUsers();
+  renderInvigilators();
+  showToast(`User ${u.name} removed.`, 'toast-warning');
 }
 
 // --- 5.14 Settings ---
@@ -2350,25 +2439,65 @@ function setupModals() {
     }
   });
 
-  // Add Student Form
+  // Add / Update Student Form
   const formAddStudent = document.getElementById('form-add-student');
   if (formAddStudent) {
     formAddStudent.addEventListener('submit', (e) => {
       e.preventDefault();
+      const origId = document.getElementById('edit-student-orig-id')?.value.trim() || '';
       const id = document.getElementById('add-student-id').value.trim();
       const name = document.getElementById('add-student-name').value.trim();
       const email = document.getElementById('add-student-email').value.trim();
       const dept = document.getElementById('add-student-dept').value;
+      const progInput = document.getElementById('add-student-program')?.value.trim();
+      const program = progInput || `B.Sc. in ${dept}`;
       const sem = parseInt(document.getElementById('add-student-sem').value);
+      const activeVal = document.getElementById('add-student-active')?.value;
+      const active = activeVal !== 'false';
       const contact = document.getElementById('add-student-contact').value.trim();
 
-      if (State.students.some(s => s.id === id)) {
-        showToast(`Error: Student ID '${id}' already exists!`, 'toast-error');
-        return;
-      }
+      if (origId) {
+        if (id !== origId && State.students.some(s => s.id === id)) {
+          showToast(`Error: Student ID '${id}' already exists!`, 'toast-error');
+          return;
+        }
+        const stu = State.students.find(s => s.id === origId);
+        if (!stu) return;
 
-      State.students.push({ id, name, email, department: dept, program: `B.Sc. in ${dept}`, semester: sem, contact, active: true });
-      logAudit('STUDENT', `Enrolled new student: ${name} (${id}, Dept: ${dept}, Sem: ${sem})`);
+        stu.id = id;
+        stu.name = name;
+        stu.email = email;
+        stu.department = dept;
+        stu.program = program;
+        stu.semester = sem;
+        stu.active = active;
+        stu.contact = contact;
+
+        if (id !== origId) {
+          State.marks.forEach(m => { if (m.studentId === origId) m.studentId = id; });
+          State.attendance.forEach(a => { if (a.studentId === origId) a.studentId = id; });
+          State.results.forEach(r => { if (r.studentId === origId) r.studentId = id; });
+          State.seats.forEach(s => { if (s.studentId === origId) s.studentId = id; });
+          State.applications.forEach(a => { if (a.studentId === origId) a.studentId = id; });
+        }
+
+        const linkedUser = State.users.find(u => u.id === origId);
+        if (linkedUser) {
+          linkedUser.id = id;
+          linkedUser.name = name;
+          linkedUser.email = email;
+          linkedUser.active = active;
+        }
+
+        logAudit('STUDENT', `Updated student record: ${name} (${id}, Dept: ${dept}, Sem: ${sem})`);
+      } else {
+        if (State.students.some(s => s.id === id)) {
+          showToast(`Error: Student ID '${id}' already exists!`, 'toast-error');
+          return;
+        }
+        State.students.push({ id, name, email, department: dept, program, semester: sem, contact, active });
+        logAudit('STUDENT', `Enrolled new student: ${name} (${id}, Dept: ${dept}, Sem: ${sem})`);
+      }
 
       closeModal('modal-add-student');
       formAddStudent.reset();
@@ -2376,16 +2505,21 @@ function setupModals() {
       renderStudents();
       renderOverview();
       renderAttendance();
+      renderMarks();
+      renderResults();
+      renderRoomsAndSeating();
+      renderUsers();
       renderReports();
-      showToast('Student record created successfully!', 'toast-success');
+      showToast(origId ? `Student ${id} updated successfully!` : 'Student record created successfully!', 'toast-success');
     });
   }
 
-  // Add Course Form
+  // Add / Update Course Form
   const formAddCourse = document.getElementById('form-add-course');
   if (formAddCourse) {
     formAddCourse.addEventListener('submit', (e) => {
       e.preventDefault();
+      const origCode = document.getElementById('edit-course-orig-code')?.value.trim().toUpperCase() || '';
       const code = document.getElementById('add-course-code').value.trim().toUpperCase();
       const name = document.getElementById('add-course-title').value.trim();
       const dept = document.getElementById('add-course-dept').value.trim().toUpperCase();
@@ -2394,104 +2528,222 @@ function setupModals() {
       const sem = parseInt(document.getElementById('add-course-sem').value) || 1;
       const teacher = document.getElementById('add-course-teacher').value.trim() || 'Prof. Faculty';
 
-      if (State.courses.some(c => c.code === code)) {
-        showToast(`Error: Course code '${code}' already exists!`, 'toast-error');
-        return;
-      }
+      if (origCode) {
+        if (code !== origCode && State.courses.some(c => c.code === code)) {
+          showToast(`Error: Course code '${code}' already exists!`, 'toast-error');
+          return;
+        }
+        const course = State.courses.find(c => c.code === origCode);
+        if (!course) return;
 
-      State.courses.push({ code, name, dept, credits, type, semester: sem, teacher, enrolledCount: 0 });
-      logAudit('CURRICULUM', `Created ${type} course: ${code} - ${name} (${credits} Credits, Sem ${sem})`);
+        course.code = code;
+        course.name = name;
+        course.dept = dept;
+        course.credits = credits;
+        course.type = type;
+        course.semester = sem;
+        course.teacher = teacher;
+
+        if (code !== origCode) {
+          State.marks.forEach(m => { if (m.course === origCode) m.course = code; });
+          State.exams.forEach(ex => { if (ex.course === origCode) ex.course = code; });
+          State.applications.forEach(ap => { if (ap.course === origCode) ap.course = code; });
+        }
+
+        logAudit('CURRICULUM', `Updated ${type} course: ${code} - ${name} (${credits} Credits, Sem ${sem})`);
+      } else {
+        if (State.courses.some(c => c.code === code)) {
+          showToast(`Error: Course code '${code}' already exists!`, 'toast-error');
+          return;
+        }
+        State.courses.push({ code, name, dept, credits, type, semester: sem, teacher, enrolledCount: 0 });
+        logAudit('CURRICULUM', `Created ${type} course: ${code} - ${name} (${credits} Credits, Sem ${sem})`);
+      }
 
       closeModal('modal-add-course');
       formAddCourse.reset();
       refreshDatalists();
       renderDepartments();
+      renderExams();
+      renderMarks();
       renderReports();
-      showToast(`Course ${code} registered successfully!`, 'toast-success');
+      showToast(origCode ? `Course ${code} updated successfully!` : `Course ${code} registered successfully!`, 'toast-success');
     });
   }
 
-  // Add Department Form
+  // Add / Update Department Form
   const formAddDept = document.getElementById('form-add-dept');
   if (formAddDept) {
     formAddDept.addEventListener('submit', (e) => {
       e.preventDefault();
+      const origId = document.getElementById('edit-dept-orig-id')?.value.trim().toUpperCase() || '';
       const id = document.getElementById('add-dept-id').value.trim().toUpperCase();
       const name = document.getElementById('add-dept-name').value.trim();
       const head = document.getElementById('add-dept-head').value.trim() || 'Department Head';
       const programs = document.getElementById('add-dept-programs').value.trim() || `B.Sc. in ${id}`;
 
-      if (State.departments.some(d => d.id === id)) {
-        showToast(`Error: Department ID '${id}' already exists!`, 'toast-error');
-        return;
-      }
+      if (origId) {
+        if (id !== origId && State.departments.some(d => d.id === id)) {
+          showToast(`Error: Department ID '${id}' already exists!`, 'toast-error');
+          return;
+        }
+        const deptObj = State.departments.find(d => d.id === origId);
+        if (!deptObj) return;
 
-      State.departments.push({ id, name, head, programs, coursesCount: 0 });
-      logAudit('DEPARTMENT', `Created department: ${id} - ${name} (Head: ${head})`);
+        deptObj.id = id;
+        deptObj.name = name;
+        deptObj.head = head;
+        deptObj.programs = programs;
+
+        if (id !== origId) {
+          State.students.forEach(s => { if (s.department === origId) s.department = id; });
+          State.courses.forEach(c => { if (c.dept === origId) c.dept = id; });
+        }
+
+        logAudit('DEPARTMENT', `Updated department: ${id} - ${name} (Head: ${head})`);
+      } else {
+        if (State.departments.some(d => d.id === id)) {
+          showToast(`Error: Department ID '${id}' already exists!`, 'toast-error');
+          return;
+        }
+        State.departments.push({ id, name, head, programs, coursesCount: 0 });
+        logAudit('DEPARTMENT', `Created department: ${id} - ${name} (Head: ${head})`);
+      }
 
       closeModal('modal-add-dept');
       formAddDept.reset();
       refreshDatalists();
       renderDepartments();
+      renderStudents();
       renderReports();
-      showToast(`Department ${id} added successfully!`, 'toast-success');
+      showToast(origId ? `Department ${id} updated successfully!` : `Department ${id} added successfully!`, 'toast-success');
     });
   }
 
-  // Add Room Form
+  // Add / Update Room Form
   const formAddRoom = document.getElementById('form-add-room');
   if (formAddRoom) {
     formAddRoom.addEventListener('submit', (e) => {
       e.preventDefault();
+      const origId = document.getElementById('edit-room-orig-id')?.value.trim().toUpperCase() || '';
       const id = document.getElementById('add-room-id').value.trim().toUpperCase();
       const building = document.getElementById('add-room-building').value.trim();
       const capacity = parseInt(document.getElementById('add-room-capacity').value) || 40;
+      const availVal = document.getElementById('add-room-status')?.value;
+      const available = availVal !== 'false';
       const facilities = document.getElementById('add-room-facilities').value.trim() || 'Standard';
 
-      if (State.rooms.some(r => r.id === id)) {
-        showToast(`Error: Room code '${id}' already exists!`, 'toast-error');
-        return;
-      }
+      if (origId) {
+        if (id !== origId && State.rooms.some(r => r.id === id)) {
+          showToast(`Error: Room code '${id}' already exists!`, 'toast-error');
+          return;
+        }
+        const roomObj = State.rooms.find(r => r.id === origId);
+        if (!roomObj) return;
 
-      State.rooms.push({ id, building, capacity, available: true, facilities });
-      logAudit('FACILITY', `Registered room: ${id} in ${building} (${capacity} Seats)`);
+        roomObj.id = id;
+        roomObj.building = building;
+        roomObj.capacity = capacity;
+        roomObj.available = available;
+        roomObj.facilities = facilities;
+
+        if (id !== origId) {
+          State.exams.forEach(ex => { if (ex.room === origId) ex.room = id; });
+          State.seats.forEach(s => { if (s.room === origId) s.room = id; });
+        }
+
+        logAudit('FACILITY', `Updated examination room: ${id} in ${building} (${capacity} Seats, ${available ? 'AVAILABLE' : 'MAINTENANCE'})`);
+      } else {
+        if (State.rooms.some(r => r.id === id)) {
+          showToast(`Error: Room code '${id}' already exists!`, 'toast-error');
+          return;
+        }
+        State.rooms.push({ id, building, capacity, available, facilities });
+        logAudit('FACILITY', `Registered room: ${id} in ${building} (${capacity} Seats)`);
+      }
 
       closeModal('modal-add-room');
       formAddRoom.reset();
       refreshDatalists();
       renderRoomsAndSeating();
-      showToast(`Examination room ${id} added successfully!`, 'toast-success');
+      renderExams();
+      showToast(origId ? `Room ${id} updated successfully!` : `Examination room ${id} added successfully!`, 'toast-success');
     });
   }
 
-  // Record Attendance Form
+  // Assign / Update Seat Form
+  const formEditSeat = document.getElementById('form-edit-seat');
+  if (formEditSeat) {
+    formEditSeat.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const editSeatId = document.getElementById('edit-seat-id')?.value.trim() || '';
+      const examId = document.getElementById('seat-exam-id').value.trim().toUpperCase();
+      const room = document.getElementById('seat-room-id').value.trim().toUpperCase();
+      const studentId = document.getElementById('seat-student-id').value.trim();
+      const seatNum = parseInt(document.getElementById('seat-number').value) || 1;
+
+      const seatConflict = State.seats.find(s => s.seatId !== editSeatId && s.examId === examId && s.room === room && Number(s.seatNum) === seatNum);
+      if (seatConflict) {
+        showToast(`Seat ${seatNum} in ${room} for ${examId} is already occupied by ${seatConflict.studentId}!`, 'toast-error');
+        return;
+      }
+
+      if (editSeatId) {
+        const seatObj = State.seats.find(s => s.seatId === editSeatId);
+        if (!seatObj) return;
+        seatObj.examId = examId;
+        seatObj.room = room;
+        seatObj.studentId = studentId;
+        seatObj.seatNum = seatNum;
+        logAudit('FACILITY', `Updated seat assignment ${editSeatId}: Seat ${seatNum} for ${studentId} (${room} / ${examId})`);
+      } else {
+        const newSeatId = `SA-${String(State.seats.length + 1).padStart(3, '0')}`;
+        State.seats.push({ seatId: newSeatId, examId, room, studentId, seatNum });
+        logAudit('FACILITY', `Assigned ${newSeatId}: Seat ${seatNum} to ${studentId} in ${room} (${examId})`);
+      }
+
+      closeModal('modal-edit-seat');
+      formEditSeat.reset();
+      renderRoomsAndSeating();
+      showToast(editSeatId ? `Seat ${seatNum} updated!` : `Seat ${seatNum} assigned to ${studentId}!`, 'toast-success');
+    });
+  }
+
+  // Record / Update Attendance Form
   const formAttendance = document.getElementById('form-record-attendance');
   if (formAttendance) {
     formAttendance.addEventListener('submit', (e) => {
       e.preventDefault();
+      const origStudent = document.getElementById('edit-att-orig-student')?.value.trim() || '';
+      const origExam = document.getElementById('edit-att-orig-exam')?.value.trim() || '';
       const examId = document.getElementById('att-exam-id').value.trim();
       const studentId = document.getElementById('att-student-id').value.trim();
       const status = document.getElementById('att-status').value;
       const remarks = document.getElementById('att-remarks').value.trim() || 'Verified';
       const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
-      let rec = State.attendance.find(a => a.studentId === studentId && a.examId === examId);
+      let rec = origStudent
+        ? State.attendance.find(a => a.studentId === origStudent && (!origExam || a.examId === origExam))
+        : State.attendance.find(a => a.studentId === studentId && a.examId === examId);
+
       if (rec) {
+        rec.examId = examId;
+        rec.studentId = studentId;
         rec.status = status;
         rec.time = now;
         rec.remarks = remarks;
+        logAudit('ATTENDANCE', `Updated attendance: ${studentId} marked ${status} for ${examId} (${remarks})`);
       } else {
         State.attendance.push({
-          id: 'ATT-' + (State.attendance.length + 1),
+          id: 'ATT-' + String(State.attendance.length + 1).padStart(3, '0'),
           examId: examId,
           studentId: studentId,
           status: status,
           time: now,
           remarks: remarks
         });
+        logAudit('ATTENDANCE', `Recorded attendance: ${studentId} marked ${status} for ${examId}`);
       }
-
-      logAudit('ATTENDANCE', `Recorded attendance: ${studentId} marked ${status} for ${examId}`);
 
       closeModal('modal-record-attendance');
       formAttendance.reset();
@@ -2500,45 +2752,111 @@ function setupModals() {
     });
   }
 
-  // Schedule Exam Form with Conflict Engine
+  // Update Invigilator / Duty Roster Form
+  const formEditInvig = document.getElementById('form-edit-invigilator');
+  if (formEditInvig) {
+    formEditInvig.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const teacherId = document.getElementById('edit-invig-id').value.trim();
+      const name = document.getElementById('invig-name').value.trim();
+      const email = document.getElementById('invig-email').value.trim();
+      const designation = document.getElementById('invig-designation').value.trim();
+      const assignedExamId = document.getElementById('invig-exam-select').value;
+
+      const user = State.users.find(u => u.id === teacherId);
+      if (!user) return;
+
+      const oldLabel = `${user.name} (${user.id})`;
+      const newLabel = `${name} (${user.id})`;
+      user.name = name;
+      user.email = email;
+      user.designation = designation;
+
+      State.exams.forEach(ex => {
+        if (ex.invigilator && (ex.invigilator.includes(teacherId) || ex.invigilator === oldLabel)) {
+          if (assignedExamId === 'NONE' || ex.id !== assignedExamId) {
+            ex.invigilator = 'Unassigned';
+          } else {
+            ex.invigilator = newLabel;
+          }
+        }
+      });
+
+      if (assignedExamId && assignedExamId !== 'NONE') {
+        const targetExam = State.exams.find(ex => ex.id === assignedExamId);
+        if (targetExam) {
+          targetExam.invigilator = newLabel;
+        }
+      }
+
+      logAudit('SCHEDULING', `Updated invigilator ${name} (${teacherId}) — Duty: ${assignedExamId === 'NONE' ? 'Available' : assignedExamId}`);
+
+      closeModal('modal-edit-invigilator');
+      renderInvigilators();
+      renderExams();
+      renderUsers();
+      showToast(`Invigilator ${name} updated successfully!`, 'toast-success');
+    });
+  }
+
+  // Schedule / Update Exam Form with Conflict Engine
   const formScheduleExam = document.getElementById('form-schedule-exam');
   if (formScheduleExam) {
     formScheduleExam.addEventListener('submit', (e) => {
       e.preventDefault();
-      const course = document.getElementById('exam-course').value.trim();
+      const editId = document.getElementById('edit-exam-id')?.value.trim() || '';
+      const course = document.getElementById('exam-course').value.trim().toUpperCase();
       const type = document.getElementById('exam-type').value;
       const sem = parseInt(document.getElementById('exam-sem').value);
       const date = document.getElementById('exam-date').value;
       const start = document.getElementById('exam-start').value;
       const end = document.getElementById('exam-end').value;
-      const room = document.getElementById('exam-room').value.trim();
-      const invigilator = document.getElementById('exam-invigilator').value.trim();
+      const room = document.getElementById('exam-room').value.trim().toUpperCase();
+      const invigilator = document.getElementById('exam-invigilator').value.trim() || 'Unassigned';
+      const status = document.getElementById('exam-status')?.value || 'SCHEDULED';
 
       if (start >= end) {
         showToast('Invalid Time Order: Start time must precede end time!', 'toast-error');
         return;
       }
 
-      const conflict = checkSchedulingConflict(room, date, start, end, invigilator);
-      if (conflict) {
-        showToast(conflict, 'toast-error');
-        return;
+      if (status !== 'CANCELLED') {
+        const conflict = checkSchedulingConflict(room, date, start, end, invigilator, editId || null);
+        if (conflict) {
+          showToast(conflict, 'toast-error');
+          return;
+        }
       }
 
-      const newId = `EX-2026-00${State.exams.length + 1}`;
-      State.exams.push({ id: newId, course, type, semester: sem, date, startTime: start, endTime: end, room, invigilator, status: 'SCHEDULED' });
-
-      logAudit('SCHEDULING', `Scheduled exam slot ${newId} (${course} in ${room}, ${date} ${start}-${end})`);
+      if (editId) {
+        const examObj = State.exams.find(ex => ex.id === editId);
+        if (!examObj) return;
+        examObj.course = course;
+        examObj.type = type;
+        examObj.semester = sem;
+        examObj.date = date;
+        examObj.startTime = start;
+        examObj.endTime = end;
+        examObj.room = room;
+        examObj.invigilator = invigilator;
+        examObj.status = status;
+        logAudit('SCHEDULING', `Updated exam slot ${editId} (${course} in ${room}, ${date} ${start}-${end}, ${status})`);
+      } else {
+        const newId = `EX-2026-${String(State.exams.length + 1).padStart(3, '0')}`;
+        State.exams.push({ id: newId, course, type, semester: sem, date, startTime: start, endTime: end, room, invigilator, status });
+        logAudit('SCHEDULING', `Scheduled exam slot ${newId} (${course} in ${room}, ${date} ${start}-${end})`);
+      }
 
       closeModal('modal-schedule-exam');
       formScheduleExam.reset();
       renderExams();
+      renderInvigilators();
       renderOverview();
-      showToast(`Examination slot ${newId} confirmed without conflicts!`, 'toast-success');
+      showToast(editId ? `Examination slot ${editId} updated cleanly!` : 'Examination slot confirmed without conflicts!', 'toast-success');
     });
   }
 
-  // Enter Marks Form with Theory vs Lab Boundary Enforcement
+  // Enter / Update Marks Form with Theory vs Lab Boundary Enforcement
   const formMarks = document.getElementById('form-enter-marks');
   if (formMarks) {
     formMarks.addEventListener('submit', (e) => {
@@ -2607,6 +2925,7 @@ function setupModals() {
       const point = getGradePoint(grade);
 
       let m = State.marks.find(x => x.studentId === sid && x.course === course);
+      const isUpdate = Boolean(m);
       if (m) {
         m.type = scheme;
         m.att = att;
@@ -2643,49 +2962,452 @@ function setupModals() {
         });
       }
 
-      logAudit('ASSESSMENT', `Recorded ${scheme} assessment marks for examinee ${sid} in ${course}: Total ${total}/${maxScore} (${percentage.toFixed(1)}% - Grade: ${grade} [${point.toFixed(2)}, ${remark}])`);
+      logAudit('ASSESSMENT', `${isUpdate ? 'Updated' : 'Recorded'} ${scheme} assessment marks for examinee ${sid} in ${course}: Total ${total}/${maxScore} (${percentage.toFixed(1)}% - Grade: ${grade} [${point.toFixed(2)}, ${remark}])`);
 
       closeModal('modal-enter-marks');
       formMarks.reset();
       renderMarks();
       renderOverview();
       renderReports();
-      showToast(`Marks saved! Total: ${total} / 100 (${percentage.toFixed(1)}%) — Grade: ${grade} (${point.toFixed(2)} - ${remark})`, 'toast-success');
+      showToast(`${isUpdate ? 'Marks updated!' : 'Marks saved!'} Total: ${total} / 100 (${percentage.toFixed(1)}%) — Grade: ${grade} (${point.toFixed(2)} - ${remark})`, 'toast-success');
     });
   }
 
-  // Submit Grievance Form
+  // Update Result Form
+  const formEditResult = document.getElementById('form-edit-result');
+  if (formEditResult) {
+    formEditResult.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const resultId = document.getElementById('edit-result-id').value.trim();
+      const sem = parseInt(document.getElementById('res-edit-sem').value) || 5;
+      const gpa = parseFloat(document.getElementById('res-edit-gpa').value);
+      const cgpa = parseFloat(document.getElementById('res-edit-cgpa').value);
+      const published = document.getElementById('res-edit-published').value === 'true';
+
+      if (isNaN(gpa) || gpa < 0 || gpa > 4.0 || isNaN(cgpa) || cgpa < 0 || cgpa > 4.0) {
+        showToast('GPA and CGPA must be between 0.00 and 4.00', 'toast-error');
+        return;
+      }
+
+      const res = State.results.find(r => r.resultId === resultId);
+      if (!res) return;
+
+      res.semester = sem;
+      res.gpa = parseFloat(gpa.toFixed(2));
+      res.cgpa = parseFloat(cgpa.toFixed(2));
+      res.published = published;
+
+      logAudit('RESULTS', `Updated semester result ${resultId} (${res.studentId}): GPA ${res.gpa.toFixed(2)}, CGPA ${res.cgpa.toFixed(2)}, ${published ? 'PUBLISHED' : 'DRAFT'}`);
+
+      closeModal('modal-edit-result');
+      renderResults();
+      renderOverview();
+      renderReports();
+      showToast(`Result ${resultId} updated successfully!`, 'toast-success');
+    });
+  }
+
+  // Submit / Update Grievance Form
   const formGrievance = document.getElementById('form-submit-grievance');
   if (formGrievance) {
     formGrievance.addEventListener('submit', (e) => {
       e.preventDefault();
+      const editAppId = document.getElementById('edit-app-id')?.value.trim() || '';
+      const studentId = document.getElementById('grievance-student-id')?.value.trim() || 'STU001';
       const type = document.getElementById('grievance-type').value;
       const course = document.getElementById('grievance-course').value;
       const desc = document.getElementById('grievance-desc').value.trim();
 
-      const newId = `APP-2026-00${State.applications.length + 1}`;
-      const sid = State.currentRole === 'STUDENT' ? 'STU001' : (State.students.length > 0 ? State.students[0].id : 'STU001');
+      if (editAppId) {
+        const appObj = State.applications.find(a => a.id === editAppId);
+        if (!appObj) return;
+        const status = document.getElementById('grievance-status')?.value || appObj.status;
+        const comments = document.getElementById('grievance-comments')?.value.trim() || appObj.comments;
 
-      State.applications.push({
-        id: newId,
-        studentId: sid,
-        type: type,
-        course: course,
-        desc: desc,
-        status: 'PENDING',
-        date: new Date().toISOString().split('T')[0],
-        comments: 'Submitted by student'
-      });
+        appObj.studentId = studentId;
+        appObj.type = type;
+        appObj.course = course;
+        appObj.desc = desc;
+        appObj.status = status;
+        appObj.comments = comments;
 
-      logAudit('GRIEVANCE', `Lodged application ${newId} (${type} for ${course})`);
+        logAudit('GRIEVANCE', `Updated application ${editAppId} (${type} for ${course}, Status: ${status})`);
+      } else {
+        const newId = `APP-2026-${String(State.applications.length + 1).padStart(3, '0')}`;
+        State.applications.push({
+          id: newId,
+          studentId: studentId,
+          type: type,
+          course: course,
+          desc: desc,
+          status: 'PENDING',
+          date: new Date().toISOString().split('T')[0],
+          comments: 'Submitted by student'
+        });
+        logAudit('GRIEVANCE', `Lodged application ${newId} (${type} for ${course})`);
+      }
 
       closeModal('modal-submit-grievance');
       formGrievance.reset();
       renderApplications();
       renderOverview();
-      showToast(`Application ${newId} lodged successfully!`, 'toast-success');
+      showToast(editAppId ? `Application ${editAppId} updated successfully!` : 'Application lodged successfully!', 'toast-success');
     });
   }
+
+  // Update Audit History Form
+  const formEditHistory = document.getElementById('form-edit-history');
+  if (formEditHistory) {
+    formEditHistory.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('edit-history-id').value.trim();
+      const entry = State.history.find(h => h.id === id);
+      if (!entry) return;
+
+      entry.time = document.getElementById('hist-edit-time').value.trim();
+      entry.category = document.getElementById('hist-edit-cat').value;
+      entry.desc = document.getElementById('hist-edit-desc').value.trim();
+      entry.initiator = document.getElementById('hist-edit-init').value.trim();
+
+      saveState();
+      updateAuditBadge();
+      renderHistory();
+      closeModal('modal-edit-history');
+      showToast('Audit log entry updated and saved!', 'toast-success');
+    });
+  }
+
+  // Provision / Update User Form
+  const formEditUser = document.getElementById('form-edit-user');
+  if (formEditUser) {
+    formEditUser.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const origId = document.getElementById('edit-user-orig-id')?.value.trim() || '';
+      const id = document.getElementById('user-form-id').value.trim();
+      const name = document.getElementById('user-form-name').value.trim();
+      const email = document.getElementById('user-form-email').value.trim();
+      const role = document.getElementById('user-form-role').value;
+      const active = document.getElementById('user-form-active').value === 'true';
+      const designation = document.getElementById('user-form-designation').value.trim();
+
+      if (origId) {
+        if (id !== origId && State.users.some(u => u.id === id)) {
+          showToast(`Error: User ID '${id}' already exists!`, 'toast-error');
+          return;
+        }
+        const userObj = State.users.find(u => u.id === origId);
+        if (!userObj) return;
+
+        userObj.id = id;
+        userObj.name = name;
+        userObj.email = email;
+        userObj.role = role;
+        userObj.active = active;
+        userObj.designation = designation;
+
+        const linkedStu = State.students.find(s => s.id === origId);
+        if (linkedStu) {
+          linkedStu.id = id;
+          linkedStu.name = name;
+          linkedStu.email = email;
+          linkedStu.active = active;
+        }
+
+        logAudit('AUTH', `Updated user account: ${name} (${id}, Role: ${role})`);
+      } else {
+        if (State.users.some(u => u.id === id)) {
+          showToast(`Error: User ID '${id}' already exists!`, 'toast-error');
+          return;
+        }
+        State.users.push({
+          id,
+          name,
+          email,
+          role,
+          designation,
+          active,
+          created: new Date().toISOString().split('T')[0]
+        });
+        logAudit('AUTH', `Provisioned new user account: ${name} (${id}, Role: ${role})`);
+      }
+
+      closeModal('modal-edit-user');
+      formEditUser.reset();
+      updateUserBadge();
+      renderUsers();
+      renderInvigilators();
+      renderStudents();
+      showToast(origId ? `User ${name} updated!` : `User ${name} provisioned!`, 'toast-success');
+    });
+  }
+}
+
+// --- Modal Openers for Add & Update Modes across All Sections ---
+
+function openNewStudentModal() {
+  document.getElementById('edit-student-orig-id').value = '';
+  document.getElementById('student-modal-title').textContent = 'Add New Student Record';
+  document.getElementById('student-submit-btn').textContent = 'Save Student';
+  document.getElementById('form-add-student').reset();
+  document.getElementById('add-student-active').value = 'true';
+  openModal('modal-add-student');
+}
+
+function openEditStudentModal(id) {
+  const s = State.students.find(x => x.id === id);
+  if (!s) return;
+  document.getElementById('edit-student-orig-id').value = s.id;
+  document.getElementById('student-modal-title').textContent = `Update Student Record — ${s.id}`;
+  document.getElementById('student-submit-btn').textContent = 'Update Student';
+  document.getElementById('add-student-id').value = s.id;
+  document.getElementById('add-student-name').value = s.name;
+  document.getElementById('add-student-email').value = s.email;
+  document.getElementById('add-student-dept').value = s.department;
+  document.getElementById('add-student-program').value = s.program || `B.Sc. in ${s.department}`;
+  document.getElementById('add-student-sem').value = s.semester;
+  document.getElementById('add-student-active').value = String(Boolean(s.active));
+  document.getElementById('add-student-contact').value = s.contact || '';
+  openModal('modal-add-student');
+}
+
+function openNewCourseModal() {
+  document.getElementById('edit-course-orig-code').value = '';
+  document.getElementById('course-modal-title').textContent = 'Add Curriculum Course';
+  document.getElementById('course-submit-btn').textContent = 'Save Course';
+  document.getElementById('form-add-course').reset();
+  openModal('modal-add-course');
+}
+
+function openEditCourseModal(code) {
+  const c = State.courses.find(x => x.code === code);
+  if (!c) return;
+  document.getElementById('edit-course-orig-code').value = c.code;
+  document.getElementById('course-modal-title').textContent = `Update Course — ${c.code}`;
+  document.getElementById('course-submit-btn').textContent = 'Update Course';
+  document.getElementById('add-course-code').value = c.code;
+  document.getElementById('add-course-title').value = c.name;
+  document.getElementById('add-course-dept').value = c.dept;
+  document.getElementById('add-course-credits').value = c.credits;
+  document.getElementById('add-course-type').value = c.type || 'THEORY';
+  document.getElementById('add-course-sem').value = c.semester;
+  document.getElementById('add-course-teacher').value = c.teacher || '';
+  openModal('modal-add-course');
+}
+
+function openNewDeptModal() {
+  document.getElementById('edit-dept-orig-id').value = '';
+  document.getElementById('dept-modal-title').textContent = 'Add Academic Department';
+  document.getElementById('dept-submit-btn').textContent = 'Save Department';
+  document.getElementById('form-add-dept').reset();
+  openModal('modal-add-dept');
+}
+
+function openEditDeptModal(id) {
+  const d = State.departments.find(x => x.id === id);
+  if (!d) return;
+  document.getElementById('edit-dept-orig-id').value = d.id;
+  document.getElementById('dept-modal-title').textContent = `Update Department — ${d.id}`;
+  document.getElementById('dept-submit-btn').textContent = 'Update Department';
+  document.getElementById('add-dept-id').value = d.id;
+  document.getElementById('add-dept-name').value = d.name;
+  document.getElementById('add-dept-head').value = d.head || '';
+  document.getElementById('add-dept-programs').value = d.programs || '';
+  openModal('modal-add-dept');
+}
+
+function openNewExamModal() {
+  document.getElementById('edit-exam-id').value = '';
+  document.getElementById('exam-modal-title').textContent = 'Schedule Examination Slot';
+  document.getElementById('exam-submit-btn').textContent = 'Confirm Schedule';
+  document.getElementById('form-schedule-exam').reset();
+  document.getElementById('exam-status').value = 'SCHEDULED';
+  openModal('modal-schedule-exam');
+}
+
+function openEditExamModal(id) {
+  const ex = State.exams.find(x => x.id === id);
+  if (!ex) return;
+  document.getElementById('edit-exam-id').value = ex.id;
+  document.getElementById('exam-modal-title').textContent = `Update Examination Slot — ${ex.id}`;
+  document.getElementById('exam-submit-btn').textContent = 'Update Schedule';
+  document.getElementById('exam-course').value = ex.course;
+  document.getElementById('exam-type').value = ex.type;
+  document.getElementById('exam-sem').value = ex.semester;
+  document.getElementById('exam-date').value = ex.date;
+  document.getElementById('exam-start').value = ex.startTime;
+  document.getElementById('exam-end').value = ex.endTime;
+  document.getElementById('exam-room').value = ex.room;
+  document.getElementById('exam-invigilator').value = ex.invigilator || 'Unassigned';
+  document.getElementById('exam-status').value = ex.status || 'SCHEDULED';
+  openModal('modal-schedule-exam');
+}
+
+function openNewRoomModal() {
+  document.getElementById('edit-room-orig-id').value = '';
+  document.getElementById('room-modal-title').textContent = 'Add Examination Room';
+  document.getElementById('room-submit-btn').textContent = 'Save Room';
+  document.getElementById('form-add-room').reset();
+  document.getElementById('add-room-status').value = 'true';
+  openModal('modal-add-room');
+}
+
+function openEditRoomModal(id) {
+  const r = State.rooms.find(x => x.id === id);
+  if (!r) return;
+  document.getElementById('edit-room-orig-id').value = r.id;
+  document.getElementById('room-modal-title').textContent = `Update Examination Room — ${r.id}`;
+  document.getElementById('room-submit-btn').textContent = 'Update Room';
+  document.getElementById('add-room-id').value = r.id;
+  document.getElementById('add-room-building').value = r.building;
+  document.getElementById('add-room-capacity').value = r.capacity;
+  document.getElementById('add-room-status').value = String(Boolean(r.available));
+  document.getElementById('add-room-facilities').value = r.facilities || '';
+  openModal('modal-add-room');
+}
+
+function openNewSeatModal() {
+  document.getElementById('edit-seat-id').value = '';
+  document.getElementById('seat-modal-title').textContent = 'Assign Examinee Seat';
+  document.getElementById('seat-submit-btn').textContent = 'Save Seat Assignment';
+  document.getElementById('form-edit-seat').reset();
+  if (State.exams.length > 0) document.getElementById('seat-exam-id').value = State.exams[0].id;
+  if (State.rooms.length > 0) document.getElementById('seat-room-id').value = State.rooms[0].id;
+  document.getElementById('seat-number').value = State.seats.length + 1;
+  openModal('modal-edit-seat');
+}
+
+function openEditSeatModal(seatId) {
+  const s = State.seats.find(x => x.seatId === seatId);
+  if (!s) return;
+  document.getElementById('edit-seat-id').value = s.seatId;
+  document.getElementById('seat-modal-title').textContent = `Update Seat Assignment — ${s.seatId}`;
+  document.getElementById('seat-submit-btn').textContent = 'Update Seat';
+  document.getElementById('seat-exam-id').value = s.examId;
+  document.getElementById('seat-room-id').value = s.room;
+  document.getElementById('seat-student-id').value = s.studentId;
+  document.getElementById('seat-number').value = s.seatNum;
+  openModal('modal-edit-seat');
+}
+
+function openNewAttendanceModal() {
+  document.getElementById('edit-att-orig-student').value = '';
+  document.getElementById('edit-att-orig-exam').value = '';
+  document.getElementById('att-modal-title').textContent = 'Record Examinee Attendance';
+  document.getElementById('att-submit-btn').textContent = 'Save Attendance';
+  document.getElementById('form-record-attendance').reset();
+  if (State.exams.length > 0) document.getElementById('att-exam-id').value = State.exams[0].id;
+  openModal('modal-record-attendance');
+}
+
+function openEditAttendanceModal(studentId) {
+  const rec = State.attendance.find(a => a.studentId === studentId);
+  const defaultExam = rec ? rec.examId : (State.exams.length > 0 ? State.exams[0].id : 'EX-2026-001');
+  document.getElementById('edit-att-orig-student').value = rec ? rec.studentId : '';
+  document.getElementById('edit-att-orig-exam').value = rec ? rec.examId : '';
+  document.getElementById('att-modal-title').textContent = `Update Attendance — ${studentId}`;
+  document.getElementById('att-submit-btn').textContent = 'Update Attendance';
+  document.getElementById('att-exam-id').value = defaultExam;
+  document.getElementById('att-student-id').value = studentId;
+  document.getElementById('att-status').value = rec ? rec.status : 'PRESENT';
+  document.getElementById('att-remarks').value = rec ? (rec.remarks || '') : 'Hall verified';
+  openModal('modal-record-attendance');
+}
+
+function openEditInvigilatorModal(teacherId) {
+  const t = State.users.find(u => u.id === teacherId);
+  if (!t) return;
+  document.getElementById('edit-invig-id').value = t.id;
+  document.getElementById('invig-id').value = t.id;
+  document.getElementById('invig-name').value = t.name;
+  document.getElementById('invig-email').value = t.email;
+  document.getElementById('invig-designation').value = t.designation;
+
+  const examSel = document.getElementById('invig-exam-select');
+  if (examSel) {
+    examSel.innerHTML = `<option value="NONE">— Available (Unassigned) —</option>` +
+      State.exams.map(e => `<option value="${e.id}">${e.id} · ${e.course} (${e.date} ${e.startTime}, ${e.room})</option>`).join('');
+    const currentAssigned = State.exams.find(e => e.invigilator && (e.invigilator.includes(t.id) || e.invigilator.includes(t.name)));
+    examSel.value = currentAssigned ? currentAssigned.id : 'NONE';
+  }
+  openModal('modal-edit-invigilator');
+}
+
+function openEditResultModal(resultId) {
+  const r = State.results.find(x => x.resultId === resultId);
+  if (!r) return;
+  document.getElementById('edit-result-id').value = r.resultId;
+  document.getElementById('res-edit-id').value = r.resultId;
+  document.getElementById('res-edit-student').value = r.studentId;
+  document.getElementById('res-edit-sem').value = r.semester;
+  document.getElementById('res-edit-gpa').value = Number(r.gpa).toFixed(2);
+  document.getElementById('res-edit-cgpa').value = Number(r.cgpa).toFixed(2);
+  document.getElementById('res-edit-published').value = String(Boolean(r.published));
+  openModal('modal-edit-result');
+}
+
+function openNewAppModal() {
+  document.getElementById('edit-app-id').value = '';
+  document.getElementById('grievance-modal-title').textContent = 'Submit Academic Grievance or Recheck';
+  document.getElementById('grievance-submit-btn').textContent = 'Submit Application';
+  document.getElementById('form-submit-grievance').reset();
+  const reviewFields = document.getElementById('grievance-review-fields');
+  if (reviewFields) reviewFields.style.display = 'none';
+  const defaultSid = State.currentRole === 'STUDENT' ? 'STU001' : (State.students.length > 0 ? State.students[0].id : 'STU001');
+  document.getElementById('grievance-student-id').value = defaultSid;
+  openModal('modal-submit-grievance');
+}
+
+function openEditAppModal(appId) {
+  const a = State.applications.find(x => x.id === appId);
+  if (!a) return;
+  document.getElementById('edit-app-id').value = a.id;
+  document.getElementById('grievance-modal-title').textContent = `Update / Review Application — ${a.id}`;
+  document.getElementById('grievance-submit-btn').textContent = 'Update Application';
+  document.getElementById('grievance-student-id').value = a.studentId;
+  document.getElementById('grievance-type').value = a.type;
+  document.getElementById('grievance-course').value = a.course || 'CSE221';
+  document.getElementById('grievance-desc').value = a.desc;
+  document.getElementById('grievance-status').value = a.status;
+  document.getElementById('grievance-comments').value = a.comments || '';
+  const reviewFields = document.getElementById('grievance-review-fields');
+  if (reviewFields) reviewFields.style.display = 'block';
+  openModal('modal-submit-grievance');
+}
+
+function openEditHistoryModal(id) {
+  const h = State.history.find(x => x.id === id);
+  if (!h) return;
+  document.getElementById('edit-history-id').value = h.id;
+  document.getElementById('hist-edit-time').value = h.time;
+  document.getElementById('hist-edit-cat').value = h.category;
+  document.getElementById('hist-edit-desc').value = h.desc;
+  document.getElementById('hist-edit-init').value = h.initiator;
+  openModal('modal-edit-history');
+}
+
+function openNewUserModal(defaultRole = 'TEACHER') {
+  document.getElementById('edit-user-orig-id').value = '';
+  document.getElementById('user-modal-title').textContent = 'Provision User Account';
+  document.getElementById('user-submit-btn').textContent = 'Save User';
+  document.getElementById('form-edit-user').reset();
+  document.getElementById('user-form-role').value = defaultRole;
+  document.getElementById('user-form-active').value = 'true';
+  openModal('modal-edit-user');
+}
+
+function openEditUserModal(userId) {
+  const u = State.users.find(x => x.id === userId);
+  if (!u) return;
+  document.getElementById('edit-user-orig-id').value = u.id;
+  document.getElementById('user-modal-title').textContent = `Update User Account — ${u.id}`;
+  document.getElementById('user-submit-btn').textContent = 'Update User';
+  document.getElementById('user-form-id').value = u.id;
+  document.getElementById('user-form-name').value = u.name;
+  document.getElementById('user-form-email').value = u.email;
+  document.getElementById('user-form-role').value = u.role;
+  document.getElementById('user-form-active').value = String(Boolean(u.active));
+  document.getElementById('user-form-designation').value = u.designation || '';
+  openModal('modal-edit-user');
 }
 
 function openModal(id) {

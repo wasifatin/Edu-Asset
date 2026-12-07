@@ -90,6 +90,10 @@ public class CoursePanel extends JPanel {
         addCourseBtn.addActionListener(e -> openAddCourseDialog());
         actions.add(addCourseBtn);
 
+        CustomButton editCourseBtn = new CustomButton("Update Course", theme.getInfo(), Color.WHITE);
+        editCourseBtn.addActionListener(e -> openEditCourseDialog());
+        actions.add(editCourseBtn);
+
         CustomButton assignTeacherBtn = new CustomButton("Assign Teacher", theme.getSecondarySurface(), theme.getPrimaryText());
         assignTeacherBtn.addActionListener(e -> openAssignTeacherDialog());
         actions.add(assignTeacherBtn);
@@ -199,6 +203,73 @@ public class CoursePanel extends JPanel {
         dialog.setVisible(true);
     }
 
+    private void openEditCourseDialog() {
+        int row = courseTablePanel.getTable().getSelectedRow();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Select a course row to update.", "Selection Required", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        String code = (String) courseTablePanel.getTable().getValueAt(row, 0);
+        Course c = courseService.getCourseByCode(code);
+        if (c == null) return;
+
+        FormDialog dialog = new FormDialog(mainFrame, "Update Course — " + c.getCourseCode(), 480, 440);
+
+        JTextField titleField = new JTextField(c.getCourseName());
+        JComboBox<String> deptCombo = new JComboBox<>(new String[]{"CSE", "SWE", "EEE", "BBA", "ENG"});
+        deptCombo.setSelectedItem(c.getDepartmentId());
+        JComboBox<Double> creditsCombo = new JComboBox<>(new Double[]{0.75, 1.0, 1.5, 2.0, 3.0, 4.0});
+        creditsCombo.setEditable(true);
+        creditsCombo.setSelectedItem(c.getCredits());
+        JComboBox<String> typeCombo = new JComboBox<>(new String[]{"THEORY", "LAB"});
+        typeCombo.setSelectedItem(c.getCourseType());
+        JComboBox<Integer> semCombo = new JComboBox<>(new Integer[]{1, 2, 3, 4, 5, 6, 7, 8});
+        semCombo.setSelectedItem(c.getSemester());
+        JTextField teacherIdField = new JTextField(c.getTeacherId() != null ? c.getTeacherId() : "");
+
+        dialog.addFormField("Course Title *:", titleField);
+        dialog.addFormField("Department *:", deptCombo);
+        dialog.addFormField("Credit Hours *:", creditsCombo);
+        dialog.addFormField("Course Category *:", typeCombo);
+        dialog.addFormField("Target Semester *:", semCombo);
+        dialog.addFormField("Teacher User ID:", teacherIdField);
+
+        CustomButton saveBtn = new CustomButton("Update Course", theme.getPrimaryAccent(), Color.WHITE);
+        saveBtn.addActionListener(e -> {
+            String name = titleField.getText().trim();
+            if (name.isEmpty()) {
+                JOptionPane.showMessageDialog(dialog, "Course title cannot be blank.", "Validation Error", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            double creds;
+            try {
+                creds = Double.parseDouble(creditsCombo.getSelectedItem().toString().trim());
+            } catch (NumberFormatException ex) {
+                creds = c.getCredits();
+            }
+            c.setCourseName(name);
+            c.setDepartmentId((String) deptCombo.getSelectedItem());
+            c.setCredits(creds);
+            c.setCourseType((String) typeCombo.getSelectedItem());
+            c.setSemester((Integer) semCombo.getSelectedItem());
+            String tId = teacherIdField.getText().trim();
+            c.setTeacherId(tId.isEmpty() ? null : tId);
+
+            courseService.updateCourse(c);
+            dialog.dispose();
+            applyCourseFilter();
+            JOptionPane.showMessageDialog(mainFrame, "Course updated successfully!", "Updated", JOptionPane.INFORMATION_MESSAGE);
+        });
+
+        CustomButton cancelBtn = new CustomButton("Cancel", theme.getSecondarySurface(), theme.getPrimaryText());
+        cancelBtn.addActionListener(e -> dialog.dispose());
+
+        dialog.getButtonPanel().add(cancelBtn);
+        dialog.getButtonPanel().add(saveBtn);
+        dialog.setVisible(true);
+    }
+
     private void openAssignTeacherDialog() {
         int row = courseTablePanel.getTable().getSelectedRow();
         if (row < 0) {
@@ -255,9 +326,22 @@ public class CoursePanel extends JPanel {
         title.setForeground(theme.getPrimaryText());
         topBar.add(title, BorderLayout.WEST);
 
+        JPanel deptActions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        deptActions.setOpaque(false);
+
         CustomButton addDeptBtn = new CustomButton("+ Add Department", theme.getPrimaryAccent(), Color.WHITE);
         addDeptBtn.addActionListener(e -> openAddDepartmentDialog());
-        topBar.add(addDeptBtn, BorderLayout.EAST);
+        deptActions.add(addDeptBtn);
+
+        CustomButton editDeptBtn = new CustomButton("Update Dept", theme.getInfo(), Color.WHITE);
+        editDeptBtn.addActionListener(e -> openEditDepartmentDialog());
+        deptActions.add(editDeptBtn);
+
+        CustomButton delDeptBtn = new CustomButton("Delete Dept", theme.getDanger(), Color.WHITE);
+        delDeptBtn.addActionListener(e -> deleteSelectedDepartment());
+        deptActions.add(delDeptBtn);
+
+        topBar.add(deptActions, BorderLayout.EAST);
 
         panel.add(topBar, BorderLayout.NORTH);
 
@@ -332,6 +416,72 @@ public class CoursePanel extends JPanel {
         dialog.getButtonPanel().add(cancelBtn);
         dialog.getButtonPanel().add(saveBtn);
         dialog.setVisible(true);
+    }
+
+    private void openEditDepartmentDialog() {
+        int row = deptTablePanel.getTable().getSelectedRow();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Select a department to update.", "Selection Required", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        String deptId = (String) deptTablePanel.getTable().getValueAt(row, 0);
+        Department d = courseService.getDepartmentById(deptId);
+        if (d == null) return;
+
+        FormDialog dialog = new FormDialog(mainFrame, "Update Department — " + d.getDepartmentId(), 460, 340);
+
+        JTextField nameField = new JTextField(d.getDepartmentName());
+        JTextField headField = new JTextField(d.getHeadOfDepartment() != null ? d.getHeadOfDepartment() : "");
+        JTextField programField = new JTextField(String.join(", ", d.getPrograms()));
+
+        dialog.addFormField("Department Name *:", nameField);
+        dialog.addFormField("Head of Department:", headField);
+        dialog.addFormField("Degree Programs (comma sep):", programField);
+
+        CustomButton saveBtn = new CustomButton("Update Department", theme.getPrimaryAccent(), Color.WHITE);
+        saveBtn.addActionListener(e -> {
+            String name = nameField.getText().trim();
+            if (name.isEmpty()) {
+                JOptionPane.showMessageDialog(dialog, "Department name cannot be blank.", "Validation Error", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            d.setDepartmentName(name);
+            d.setHeadOfDepartment(headField.getText().trim());
+            d.getPrograms().clear();
+            for (String p : programField.getText().split(",")) {
+                if (!p.trim().isEmpty()) d.addProgram(p.trim());
+            }
+
+            courseService.updateDepartment(d);
+            dialog.dispose();
+            deptTablePanel.setData(getDeptData());
+            JOptionPane.showMessageDialog(mainFrame, "Department updated successfully!", "Updated", JOptionPane.INFORMATION_MESSAGE);
+        });
+
+        CustomButton cancelBtn = new CustomButton("Cancel", theme.getSecondarySurface(), theme.getPrimaryText());
+        cancelBtn.addActionListener(e -> dialog.dispose());
+
+        dialog.getButtonPanel().add(cancelBtn);
+        dialog.getButtonPanel().add(saveBtn);
+        dialog.setVisible(true);
+    }
+
+    private void deleteSelectedDepartment() {
+        int row = deptTablePanel.getTable().getSelectedRow();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Select a department to delete.", "Selection Required", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        String deptId = (String) deptTablePanel.getTable().getValueAt(row, 0);
+        int confirm = JOptionPane.showConfirmDialog(mainFrame,
+                "Are you sure you want to delete department " + deptId + "?",
+                "Confirm Delete", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+        if (confirm == JOptionPane.YES_OPTION) {
+            courseService.deleteDepartment(deptId);
+            deptTablePanel.setData(getDeptData());
+            JOptionPane.showMessageDialog(mainFrame, "Department deleted.", "Removed", JOptionPane.INFORMATION_MESSAGE);
+        }
     }
 
     public void refreshTheme() {

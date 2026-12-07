@@ -83,6 +83,14 @@ public class ResultsPanel extends JPanel {
         transcriptBtn.addActionListener(e -> openTranscriptDialog());
         actions.add(transcriptBtn);
 
+        CustomButton editResBtn = new CustomButton("Update Result", theme.getPrimaryAccent(), Color.WHITE);
+        editResBtn.addActionListener(e -> openEditResultDialog());
+        actions.add(editResBtn);
+
+        CustomButton delResBtn = new CustomButton("Delete", theme.getDanger(), Color.WHITE);
+        delResBtn.addActionListener(e -> deleteSelectedResult());
+        actions.add(delResBtn);
+
         CustomButton publishBtn = new CustomButton("Publish Batch", theme.getSuccess(), Color.WHITE);
         publishBtn.addActionListener(e -> publishSemesterResults());
         actions.add(publishBtn);
@@ -264,6 +272,77 @@ public class ResultsPanel extends JPanel {
 
         dialog.add(footer, BorderLayout.SOUTH);
         dialog.setVisible(true);
+    }
+
+    private void openEditResultDialog() {
+        int row = resultsTable.getTable().getSelectedRow();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Select a student result row to update.", "Selection Required", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        String resultId = (String) resultsTable.getTable().getValueAt(row, 0);
+        Result r = resultService.getResultById(resultId);
+        if (r == null) return;
+
+        com.examsphere.components.FormDialog dialog = new com.examsphere.components.FormDialog(mainFrame,
+                "Update Result — " + resultId + " (" + r.getStudentId() + ")", 460, 360);
+
+        JTextField gpaField = new JTextField(String.format("%.2f", r.getGpa()));
+        JTextField cgpaField = new JTextField(String.format("%.2f", r.getCgpa()));
+        JComboBox<String> pubCombo = new JComboBox<>(new String[]{"PUBLISHED", "UNPUBLISHED (DRAFT)"});
+        pubCombo.setSelectedItem(r.isPublished() ? "PUBLISHED" : "UNPUBLISHED (DRAFT)");
+
+        dialog.addFormField("Term GPA (0.00 - 4.00) *:", gpaField);
+        dialog.addFormField("Cumulative CGPA (0.00 - 4.00) *:", cgpaField);
+        dialog.addFormField("Publication Status *:", pubCombo);
+
+        CustomButton saveBtn = new CustomButton("Update Result", theme.getPrimaryAccent(), Color.WHITE);
+        saveBtn.addActionListener(e -> {
+            try {
+                double gpa = Double.parseDouble(gpaField.getText().trim());
+                double cgpa = Double.parseDouble(cgpaField.getText().trim());
+                if (gpa < 0 || gpa > 4.0 || cgpa < 0 || cgpa > 4.0) {
+                    JOptionPane.showMessageDialog(dialog, "GPA and CGPA must be between 0.00 and 4.00.", "Validation Error", JOptionPane.WARNING_MESSAGE);
+                    return;
+                }
+                r.setGpa(Math.round(gpa * 100.0) / 100.0);
+                r.setCgpa(Math.round(cgpa * 100.0) / 100.0);
+                boolean pub = "PUBLISHED".equals(pubCombo.getSelectedItem());
+                r.setPublished(pub);
+                if (pub && authService.getCurrentUser() != null) {
+                    r.setPublishedBy(authService.getCurrentUser().getUserId());
+                }
+                resultService.updateResult(r);
+                dialog.dispose();
+                refreshResults();
+                JOptionPane.showMessageDialog(mainFrame, "Semester result updated successfully.", "Saved", JOptionPane.INFORMATION_MESSAGE);
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(dialog, "Enter valid numeric GPA values.", "Format Error", JOptionPane.ERROR_MESSAGE);
+            }
+        });
+
+        CustomButton cancelAction = new CustomButton("Cancel", theme.getSecondarySurface(), theme.getPrimaryText());
+        cancelAction.addActionListener(e -> dialog.dispose());
+
+        dialog.getButtonPanel().add(cancelAction);
+        dialog.getButtonPanel().add(saveBtn);
+        dialog.setVisible(true);
+    }
+
+    private void deleteSelectedResult() {
+        int row = resultsTable.getTable().getSelectedRow();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Select a result row to delete.", "Selection Required", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        String resultId = (String) resultsTable.getTable().getValueAt(row, 0);
+        int confirm = JOptionPane.showConfirmDialog(mainFrame, "Delete result record " + resultId + "?", "Confirm Delete", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+        if (confirm == JOptionPane.YES_OPTION) {
+            resultService.deleteResult(resultId);
+            refreshResults();
+            JOptionPane.showMessageDialog(mainFrame, "Result record deleted.", "Removed", JOptionPane.INFORMATION_MESSAGE);
+        }
     }
 
     private void refreshResults() {

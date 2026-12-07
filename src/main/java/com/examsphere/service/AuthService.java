@@ -168,6 +168,12 @@ public class AuthService {
         }
     }
 
+    public synchronized void deleteUser(String userId) {
+        if (userId == null) return;
+        users.removeIf(u -> u.getUserId().equalsIgnoreCase(userId.trim()));
+        storage.saveUsers(users);
+    }
+
     public synchronized List<User> getAllUsers() {
         return new ArrayList<>(users);
     }

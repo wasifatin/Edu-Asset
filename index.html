@@ -637,7 +637,7 @@
                   <option value="SWE">SWE</option>
                   <option value="EEE">EEE</option>
                 </select>
-                <button class="btn btn-primary" onclick="openModal('modal-add-student')">
+                <button class="btn btn-primary" onclick="openNewStudentModal()">
                   <svg class="svg-icon btn-svg" viewBox="0 0 24 24" width="14" height="14" fill="none"
                     stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="12" y1="5" x2="12" y2="19"></line>
@@ -683,7 +683,7 @@
                 Curriculum Courses & Faculty Allocations
               </span>
               <div class="card-controls">
-                <button class="btn btn-primary" onclick="openModal('modal-add-course')">
+                <button class="btn btn-primary" onclick="openNewCourseModal()">
                   <svg class="svg-icon btn-svg" viewBox="0 0 24 24" width="14" height="14" fill="none"
                     stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="12" y1="5" x2="12" y2="19"></line>
@@ -729,7 +729,7 @@
                 University Academic Departments
               </span>
               <div class="card-controls">
-                <button class="btn btn-primary" onclick="openModal('modal-add-dept')">
+                <button class="btn btn-primary" onclick="openNewDeptModal()">
                   <svg class="svg-icon btn-svg" viewBox="0 0 24 24" width="14" height="14" fill="none"
                     stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="12" y1="5" x2="12" y2="19"></line>
@@ -772,7 +772,7 @@
                 Official Timetable & Session Administration
               </span>
               <div class="card-controls">
-                <button class="btn btn-primary" onclick="openModal('modal-schedule-exam')">
+                <button class="btn btn-primary" onclick="openNewExamModal()">
                   <svg class="svg-icon btn-svg" viewBox="0 0 24 24" width="14" height="14" fill="none"
                     stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="12" y1="5" x2="12" y2="19"></line>
@@ -822,7 +822,7 @@
                   Examination Halls & Capacity
                 </span>
                 <div class="card-controls">
-                  <button class="btn btn-primary" onclick="openModal('modal-add-room')">
+                  <button class="btn btn-primary" onclick="openNewRoomModal()">
                     <svg class="svg-icon btn-svg" viewBox="0 0 24 24" width="14" height="14" fill="none"
                       stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                       <line x1="12" y1="5" x2="12" y2="19"></line>
@@ -860,8 +860,18 @@
                     <circle cx="9" cy="15" r="2"></circle>
                     <circle cx="15" cy="15" r="2"></circle>
                   </svg>
-                  Seating Plan (EX-2026-001)
+                  Examinee Seating Plan
                 </span>
+                <div class="card-controls">
+                  <button class="btn btn-primary btn-sm" onclick="openNewSeatModal()">
+                    <svg class="svg-icon btn-svg" viewBox="0 0 24 24" width="13" height="13" fill="none"
+                      stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <line x1="12" y1="5" x2="12" y2="19"></line>
+                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    Assign Seat
+                  </button>
+                </div>
               </div>
               <div class="table-responsive">
                 <table class="data-table">
@@ -872,6 +882,7 @@
                       <th>Student Name</th>
                       <th>Hall</th>
                       <th>Exam Session</th>
+                      <th>Actions</th>
                     </tr>
                   </thead>
                   <tbody id="seating-table-tbody"></tbody>
@@ -918,7 +929,7 @@
                 Examinee Roll-Call & Verification Roster
               </span>
               <div class="card-controls">
-                <button class="btn btn-primary" onclick="openModal('modal-record-attendance')">
+                <button class="btn btn-primary" onclick="openNewAttendanceModal()">
                   <svg class="svg-icon btn-svg" viewBox="0 0 24 24" width="14" height="14" fill="none"
                     stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="12" y1="5" x2="12" y2="19"></line>
@@ -936,6 +947,7 @@
                     <th>Full Name</th>
                     <th>Department</th>
                     <th>Recorded Status</th>
+                    <th>Remarks</th>
                     <th>Timestamp</th>
                     <th>Quick Actions</th>
                   </tr>
@@ -960,6 +972,16 @@
                 </svg>
                 Faculty Invigilation Duty Roster
               </span>
+              <div class="card-controls">
+                <button class="btn btn-primary btn-sm" onclick="openNewUserModal('TEACHER')">
+                  <svg class="svg-icon btn-svg" viewBox="0 0 24 24" width="13" height="13" fill="none"
+                    stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                  Add Faculty
+                </button>
+              </div>
             </div>
             <div class="table-responsive">
               <table class="data-table">
@@ -972,6 +994,7 @@
                     <th>Assigned Examination Slot</th>
                     <th>Hall</th>
                     <th>Session Time</th>
+                    <th>Actions</th>
                   </tr>
                 </thead>
                 <tbody id="invigilators-table-tbody"></tbody>
@@ -1095,7 +1118,7 @@
                 Student Academic Grievances, Rechecks & Retakes
               </span>
               <div class="card-controls">
-                <button class="btn btn-primary" onclick="openModal('modal-submit-grievance')">
+                <button class="btn btn-primary" onclick="openNewAppModal()">
                   <svg class="svg-icon btn-svg" viewBox="0 0 24 24" width="14" height="14" fill="none"
                     stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="12" y1="5" x2="12" y2="19"></line>
@@ -1256,8 +1279,18 @@
                   <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
                   <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                 </svg>
-                Institutional User Accounts & Permissions
+                Institutional User Accounts &amp; Permissions
               </span>
+              <div class="card-controls">
+                <button class="btn btn-primary" onclick="openNewUserModal()">
+                  <svg class="svg-icon btn-svg" viewBox="0 0 24 24" width="14" height="14" fill="none"
+                    stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                  Provision User
+                </button>
+              </div>
             </div>
             <div class="table-responsive">
               <table class="data-table">
@@ -1270,6 +1303,7 @@
                     <th>Designation / Details</th>
                     <th>Status</th>
                     <th>Created Date</th>
+                    <th>Actions</th>
                   </tr>
                 </thead>
                 <tbody id="users-table-tbody"></tbody>
@@ -1353,7 +1387,7 @@
   <div class="modal-backdrop" id="modal-add-student">
     <div class="modal-window">
       <div class="modal-header">
-        <span class="modal-title">Add New Student Record</span>
+        <span class="modal-title" id="student-modal-title">Add New Student Record</span>
         <button class="btn-close-modal" aria-label="Close modal">
           <svg class="svg-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1363,10 +1397,11 @@
         </button>
       </div>
       <form id="form-add-student">
+        <input type="hidden" id="edit-student-orig-id">
         <div class="modal-body">
           <div class="form-group">
             <label class="form-label">Student ID *</label>
-            <input type="text" id="add-student-id" class="form-input" placeholder="e.g. STU006" required>
+            <input type="text" id="add-student-id" class="form-input" placeholder="e.g. STU007" required>
           </div>
           <div class="form-group">
             <label class="form-label">Full Name *</label>
@@ -1374,20 +1409,35 @@
           </div>
           <div class="form-group">
             <label class="form-label">Institutional Email *</label>
-            <input type="email" id="add-student-email" class="form-input" placeholder="shakil.stu@examsphere.diu.edu.bd"
+            <input type="email" id="add-student-email" class="form-input" placeholder="shakil.stu@diu.edu.bd"
               required>
           </div>
-          <div class="form-group">
-            <label class="form-label">Department *</label>
-            <select id="add-student-dept" class="form-select">
-              <option value="CSE">CSE</option>
-              <option value="SWE">SWE</option>
-              <option value="EEE">EEE</option>
-            </select>
+          <div class="two-col-grid">
+            <div class="form-group">
+              <label class="form-label">Department *</label>
+              <select id="add-student-dept" class="form-select">
+                <option value="CSE">CSE</option>
+                <option value="SWE">SWE</option>
+                <option value="EEE">EEE</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Program</label>
+              <input type="text" id="add-student-program" class="form-input" placeholder="e.g. B.Sc. in CSE">
+            </div>
           </div>
-          <div class="form-group">
-            <label class="form-label">Semester *</label>
-            <input type="number" id="add-student-sem" class="form-input" min="1" max="12" value="5" required>
+          <div class="two-col-grid">
+            <div class="form-group">
+              <label class="form-label">Semester *</label>
+              <input type="number" id="add-student-sem" class="form-input" min="1" max="12" value="5" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Status</label>
+              <select id="add-student-active" class="form-select">
+                <option value="true">ACTIVE</option>
+                <option value="false">INACTIVE</option>
+              </select>
+            </div>
           </div>
           <div class="form-group">
             <label class="form-label">Contact Number</label>
@@ -1396,7 +1446,7 @@
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary btn-close-modal">Cancel</button>
-          <button type="submit" class="btn btn-primary">Save Student</button>
+          <button type="submit" class="btn btn-primary" id="student-submit-btn">Save Student</button>
         </div>
       </form>
     </div>
@@ -1406,7 +1456,7 @@
   <div class="modal-backdrop" id="modal-add-course">
     <div class="modal-window">
       <div class="modal-header">
-        <span class="modal-title">Add Curriculum Course</span>
+        <span class="modal-title" id="course-modal-title">Add Curriculum Course</span>
         <button class="btn-close-modal" aria-label="Close modal">
           <svg class="svg-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1416,6 +1466,7 @@
         </button>
       </div>
       <form id="form-add-course">
+        <input type="hidden" id="edit-course-orig-code">
         <div class="modal-body">
           <div class="form-group">
             <label class="form-label">Course Code *</label>
@@ -1453,7 +1504,7 @@
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary btn-close-modal">Cancel</button>
-          <button type="submit" class="btn btn-primary">Save Course</button>
+          <button type="submit" class="btn btn-primary" id="course-submit-btn">Save Course</button>
         </div>
       </form>
     </div>
@@ -1463,7 +1514,7 @@
   <div class="modal-backdrop" id="modal-add-dept">
     <div class="modal-window">
       <div class="modal-header">
-        <span class="modal-title">Add Academic Department</span>
+        <span class="modal-title" id="dept-modal-title">Add Academic Department</span>
         <button class="btn-close-modal" aria-label="Close modal">
           <svg class="svg-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1473,6 +1524,7 @@
         </button>
       </div>
       <form id="form-add-dept">
+        <input type="hidden" id="edit-dept-orig-id">
         <div class="modal-body">
           <div class="form-group">
             <label class="form-label">Department ID / Code *</label>
@@ -1493,7 +1545,7 @@
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary btn-close-modal">Cancel</button>
-          <button type="submit" class="btn btn-primary">Save Department</button>
+          <button type="submit" class="btn btn-primary" id="dept-submit-btn">Save Department</button>
         </div>
       </form>
     </div>
@@ -1503,7 +1555,7 @@
   <div class="modal-backdrop" id="modal-add-room">
     <div class="modal-window">
       <div class="modal-header">
-        <span class="modal-title">Add Examination Room</span>
+        <span class="modal-title" id="room-modal-title">Add Examination Room</span>
         <button class="btn-close-modal" aria-label="Close modal">
           <svg class="svg-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1513,6 +1565,7 @@
         </button>
       </div>
       <form id="form-add-room">
+        <input type="hidden" id="edit-room-orig-id">
         <div class="modal-body">
           <div class="form-group">
             <label class="form-label">Room Code *</label>
@@ -1522,9 +1575,18 @@
             <label class="form-label">Campus Building *</label>
             <input type="text" id="add-room-building" class="form-input" placeholder="e.g. Kobi Sufia Kamal Bhaban" required>
           </div>
-          <div class="form-group">
-            <label class="form-label">Seating Capacity *</label>
-            <input type="number" id="add-room-capacity" class="form-input" value="40" min="1" max="250" required>
+          <div class="two-col-grid">
+            <div class="form-group">
+              <label class="form-label">Seating Capacity *</label>
+              <input type="number" id="add-room-capacity" class="form-input" value="40" min="1" max="250" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Availability Status *</label>
+              <select id="add-room-status" class="form-select">
+                <option value="true">AVAILABLE</option>
+                <option value="false">MAINTENANCE</option>
+              </select>
+            </div>
           </div>
           <div class="form-group">
             <label class="form-label">Facilities</label>
@@ -1533,7 +1595,7 @@
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary btn-close-modal">Cancel</button>
-          <button type="submit" class="btn btn-primary">Save Room</button>
+          <button type="submit" class="btn btn-primary" id="room-submit-btn">Save Room</button>
         </div>
       </form>
     </div>
@@ -1543,7 +1605,7 @@
   <div class="modal-backdrop" id="modal-record-attendance">
     <div class="modal-window">
       <div class="modal-header">
-        <span class="modal-title">Record Examinee Attendance</span>
+        <span class="modal-title" id="att-modal-title">Record Examinee Attendance</span>
         <button class="btn-close-modal" aria-label="Close modal">
           <svg class="svg-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1553,6 +1615,8 @@
         </button>
       </div>
       <form id="form-record-attendance">
+        <input type="hidden" id="edit-att-orig-student">
+        <input type="hidden" id="edit-att-orig-exam">
         <div class="modal-body">
           <div class="form-group">
             <label class="form-label">Examination Slot ID *</label>
@@ -1577,7 +1641,7 @@
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary btn-close-modal">Cancel</button>
-          <button type="submit" class="btn btn-primary">Save Attendance</button>
+          <button type="submit" class="btn btn-primary" id="att-submit-btn">Save Attendance</button>
         </div>
       </form>
     </div>
@@ -1587,7 +1651,7 @@
   <div class="modal-backdrop" id="modal-schedule-exam">
     <div class="modal-window">
       <div class="modal-header">
-        <span class="modal-title">Schedule Examination Slot</span>
+        <span class="modal-title" id="exam-modal-title">Schedule Examination Slot</span>
         <button class="btn-close-modal" aria-label="Close modal">
           <svg class="svg-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1597,6 +1661,7 @@
         </button>
       </div>
       <form id="form-schedule-exam">
+        <input type="hidden" id="edit-exam-id">
         <div class="modal-body">
           <div class="form-group">
             <label class="form-label">Target Course Code *</label>
@@ -1635,14 +1700,25 @@
             <input type="text" id="exam-room" class="form-input" placeholder="e.g. KT-320" required list="rooms-datalist">
             <datalist id="rooms-datalist"></datalist>
           </div>
-          <div class="form-group">
-            <label class="form-label">Invigilator Faculty</label>
-            <input type="text" id="exam-invigilator" class="form-input" placeholder="e.g. Pranto Protim Choudhury (TCH001)" value="Unassigned">
+          <div class="two-col-grid">
+            <div class="form-group">
+              <label class="form-label">Invigilator Faculty</label>
+              <input type="text" id="exam-invigilator" class="form-input" placeholder="e.g. Pranto Protim Choudhury (TCH001)" value="Unassigned">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Session Status</label>
+              <select id="exam-status" class="form-select">
+                <option value="SCHEDULED">SCHEDULED</option>
+                <option value="ONGOING">ONGOING</option>
+                <option value="COMPLETED">COMPLETED</option>
+                <option value="CANCELLED">CANCELLED</option>
+              </select>
+            </div>
           </div>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary btn-close-modal">Cancel</button>
-          <button type="submit" class="btn btn-primary">Confirm Schedule</button>
+          <button type="submit" class="btn btn-primary" id="exam-submit-btn">Confirm Schedule</button>
         </div>
       </form>
     </div>
@@ -1766,7 +1842,7 @@
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary btn-close-modal">Cancel</button>
-          <button type="submit" class="btn btn-primary">Save Assessment</button>
+          <button type="submit" class="btn btn-primary" id="marks-submit-btn">Save Assessment</button>
         </div>
       </form>
     </div>
@@ -1870,11 +1946,11 @@
     </div>
   </div>
 
-  <!-- Modal: Submit Grievance -->
+  <!-- Modal: Submit / Update Grievance -->
   <div class="modal-backdrop" id="modal-submit-grievance">
     <div class="modal-window">
       <div class="modal-header">
-        <span class="modal-title">Submit Academic Grievance or Recheck</span>
+        <span class="modal-title" id="grievance-modal-title">Submit Academic Grievance or Recheck</span>
         <button class="btn-close-modal" aria-label="Close modal">
           <svg class="svg-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1884,7 +1960,12 @@
         </button>
       </div>
       <form id="form-submit-grievance">
+        <input type="hidden" id="edit-app-id">
         <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label">Student ID *</label>
+            <input type="text" id="grievance-student-id" class="form-input" placeholder="e.g. STU001" list="students-datalist" required>
+          </div>
           <div class="form-group">
             <label class="form-label">Application Category *</label>
             <select id="grievance-type" class="form-select">
@@ -1907,10 +1988,282 @@
             <textarea id="grievance-desc" class="form-textarea"
               placeholder="Detail the discrepancy, question number, or reason..." required></textarea>
           </div>
+          <div id="grievance-review-fields" style="display: none;">
+            <div class="form-group">
+              <label class="form-label">Application Status</label>
+              <select id="grievance-status" class="form-select">
+                <option value="PENDING">PENDING</option>
+                <option value="UNDER_REVIEW">UNDER_REVIEW</option>
+                <option value="APPROVED">APPROVED</option>
+                <option value="REJECTED">REJECTED</option>
+                <option value="COMPLETED">COMPLETED</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Reviewer Remarks</label>
+              <input type="text" id="grievance-comments" class="form-input" placeholder="Administrative review notes...">
+            </div>
+          </div>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary btn-close-modal">Cancel</button>
-          <button type="submit" class="btn btn-primary">Submit Application</button>
+          <button type="submit" class="btn btn-primary" id="grievance-submit-btn">Submit Application</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Assign / Update Seat -->
+  <div class="modal-backdrop" id="modal-edit-seat">
+    <div class="modal-window">
+      <div class="modal-header">
+        <span class="modal-title" id="seat-modal-title">Assign Examinee Seat</span>
+        <button class="btn-close-modal" aria-label="Close modal">
+          <svg class="svg-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <form id="form-edit-seat">
+        <input type="hidden" id="edit-seat-id">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label">Exam Session ID *</label>
+            <input type="text" id="seat-exam-id" class="form-input" placeholder="e.g. EX-2026-001" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Examination Hall / Room *</label>
+            <input type="text" id="seat-room-id" class="form-input" placeholder="e.g. KT-320" list="rooms-datalist" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Student ID *</label>
+            <input type="text" id="seat-student-id" class="form-input" placeholder="e.g. STU001" list="students-datalist" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Seat Number *</label>
+            <input type="number" id="seat-number" class="form-input" min="1" max="500" value="1" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-close-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="seat-submit-btn">Save Seat Assignment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Update Invigilator / Duty Assignment -->
+  <div class="modal-backdrop" id="modal-edit-invigilator">
+    <div class="modal-window">
+      <div class="modal-header">
+        <span class="modal-title">Update Invigilator &amp; Duty Roster</span>
+        <button class="btn-close-modal" aria-label="Close modal">
+          <svg class="svg-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <form id="form-edit-invigilator">
+        <input type="hidden" id="edit-invig-id">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label">Faculty ID</label>
+            <input type="text" id="invig-id" class="form-input" readonly>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Faculty Full Name *</label>
+            <input type="text" id="invig-name" class="form-input" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Institutional Email *</label>
+            <input type="email" id="invig-email" class="form-input" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Designation *</label>
+            <input type="text" id="invig-designation" class="form-input" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Assigned Examination Duty Slot</label>
+            <select id="invig-exam-select" class="form-select">
+              <option value="NONE">— Available (Unassigned) —</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-close-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Update Invigilator</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Update Result -->
+  <div class="modal-backdrop" id="modal-edit-result">
+    <div class="modal-window">
+      <div class="modal-header">
+        <span class="modal-title">Update Semester Result</span>
+        <button class="btn-close-modal" aria-label="Close modal">
+          <svg class="svg-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <form id="form-edit-result">
+        <input type="hidden" id="edit-result-id">
+        <div class="modal-body">
+          <div class="two-col-grid">
+            <div class="form-group">
+              <label class="form-label">Result ID</label>
+              <input type="text" id="res-edit-id" class="form-input" readonly>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Student ID</label>
+              <input type="text" id="res-edit-student" class="form-input" readonly>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Semester *</label>
+            <input type="number" id="res-edit-sem" class="form-input" min="1" max="12" required>
+          </div>
+          <div class="two-col-grid">
+            <div class="form-group">
+              <label class="form-label">Term GPA (0.00 - 4.00) *</label>
+              <input type="number" id="res-edit-gpa" class="form-input" min="0" max="4" step="0.01" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Cumulative CGPA (0.00 - 4.00) *</label>
+              <input type="number" id="res-edit-cgpa" class="form-input" min="0" max="4" step="0.01" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Publication Status</label>
+            <select id="res-edit-published" class="form-select">
+              <option value="true">PUBLISHED (Official Release)</option>
+              <option value="false">UNPUBLISHED (Draft)</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-close-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Update Result</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Update Audit History Entry -->
+  <div class="modal-backdrop" id="modal-edit-history">
+    <div class="modal-window">
+      <div class="modal-header">
+        <span class="modal-title">Update Audit Log Entry</span>
+        <button class="btn-close-modal" aria-label="Close modal">
+          <svg class="svg-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <form id="form-edit-history">
+        <input type="hidden" id="edit-history-id">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label">Timestamp *</label>
+            <input type="text" id="hist-edit-time" class="form-input" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Category *</label>
+            <select id="hist-edit-cat" class="form-select">
+              <option value="STUDENT">STUDENT</option>
+              <option value="CURRICULUM">CURRICULUM</option>
+              <option value="DEPARTMENT">DEPARTMENT</option>
+              <option value="FACILITY">FACILITY</option>
+              <option value="SCHEDULING">SCHEDULING</option>
+              <option value="ATTENDANCE">ATTENDANCE</option>
+              <option value="ASSESSMENT">ASSESSMENT</option>
+              <option value="RESULTS">RESULTS</option>
+              <option value="GRIEVANCE">GRIEVANCE</option>
+              <option value="AUTH">AUTH</option>
+              <option value="SYSTEM">SYSTEM</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Audit Event Description *</label>
+            <textarea id="hist-edit-desc" class="form-textarea" required></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Initiator / Scope *</label>
+            <input type="text" id="hist-edit-init" class="form-input" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-close-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Update Log Entry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Provision / Update User Account -->
+  <div class="modal-backdrop" id="modal-edit-user">
+    <div class="modal-window">
+      <div class="modal-header">
+        <span class="modal-title" id="user-modal-title">Provision User Account</span>
+        <button class="btn-close-modal" aria-label="Close modal">
+          <svg class="svg-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <form id="form-edit-user">
+        <input type="hidden" id="edit-user-orig-id">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label">User ID *</label>
+            <input type="text" id="user-form-id" class="form-input" placeholder="e.g. TCH003" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Full Name *</label>
+            <input type="text" id="user-form-name" class="form-input" placeholder="e.g. Dr. Mahmudul Hasan" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Institutional Email *</label>
+            <input type="email" id="user-form-email" class="form-input" placeholder="name.cse@diu.edu.bd" required>
+          </div>
+          <div class="two-col-grid">
+            <div class="form-group">
+              <label class="form-label">Role *</label>
+              <select id="user-form-role" class="form-select">
+                <option value="ADMIN">ADMIN</option>
+                <option value="COORDINATOR">COORDINATOR</option>
+                <option value="TEACHER">TEACHER</option>
+                <option value="STUDENT">STUDENT</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Account Status</label>
+              <select id="user-form-active" class="form-select">
+                <option value="true">ACTIVE</option>
+                <option value="false">DEACTIVATED</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Designation / Scope *</label>
+            <input type="text" id="user-form-designation" class="form-input" placeholder="e.g. Faculty / Lecturer (CSE)" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-close-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="user-submit-btn">Save User</button>
         </div>
       </form>
     </div>

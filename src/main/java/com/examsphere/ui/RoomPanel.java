@@ -70,6 +70,18 @@ public class RoomPanel extends JPanel {
         addRoomBtn.addActionListener(e -> openAddRoomDialog());
         actions.add(addRoomBtn);
 
+        CustomButton editRoomBtn = new CustomButton("Update Room", theme.getInfo(), Color.WHITE);
+        editRoomBtn.addActionListener(e -> openEditRoomDialog());
+        actions.add(editRoomBtn);
+
+        CustomButton delRoomBtn = new CustomButton("Delete Room", theme.getDanger(), Color.WHITE);
+        delRoomBtn.addActionListener(e -> deleteSelectedRoom());
+        actions.add(delRoomBtn);
+
+        CustomButton editSeatBtn = new CustomButton("Update Seat", theme.getSecondarySurface(), theme.getPrimaryText());
+        editSeatBtn.addActionListener(e -> openEditSeatDialog());
+        actions.add(editSeatBtn);
+
         CustomButton autoAllocateBtn = new CustomButton("Auto-Allocate Seating", theme.getSuccess(), Color.WHITE);
         autoAllocateBtn.addActionListener(e -> openAutoAllocateDialog());
         actions.add(autoAllocateBtn);
@@ -202,6 +214,119 @@ public class RoomPanel extends JPanel {
             dialog.dispose();
             roomTablePanel.setData(getRoomData());
             JOptionPane.showMessageDialog(mainFrame, "Examination venue added successfully.", "Room Created", JOptionPane.INFORMATION_MESSAGE);
+        });
+
+        CustomButton cancelAction = new CustomButton("Cancel", theme.getSecondarySurface(), theme.getPrimaryText());
+        cancelAction.addActionListener(e -> dialog.dispose());
+
+        dialog.getButtonPanel().add(cancelAction);
+        dialog.getButtonPanel().add(saveBtn);
+        dialog.setVisible(true);
+    }
+
+    private void openEditRoomDialog() {
+        int row = roomTablePanel.getTable().getSelectedRow();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Select a room row from the left table to update.", "Selection Required", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        String roomId = (String) roomTablePanel.getTable().getValueAt(row, 0);
+        ExamRoom r = seatService.getRoomById(roomId);
+        if (r == null) return;
+
+        FormDialog dialog = new FormDialog(mainFrame, "Update Room — " + r.getRoomId(), 440, 380);
+
+        JTextField buildingField = new JTextField(r.getBuilding());
+        JTextField capacityField = new JTextField(String.valueOf(r.getCapacity()));
+        JComboBox<String> statusCombo = new JComboBox<>(new String[]{"ACTIVE", "MAINTENANCE"});
+        statusCombo.setSelectedItem(r.isAvailable() ? "ACTIVE" : "MAINTENANCE");
+        JTextField facilitiesField = new JTextField(String.join(", ", r.getFacilities()));
+
+        dialog.addFormField("Campus Building *:", buildingField);
+        dialog.addFormField("Seating Capacity *:", capacityField);
+        dialog.addFormField("Availability *:", statusCombo);
+        dialog.addFormField("Facilities (comma sep):", facilitiesField);
+
+        CustomButton saveBtn = new CustomButton("Update Room", theme.getPrimaryAccent(), Color.WHITE);
+        saveBtn.addActionListener(e -> {
+            String bld = buildingField.getText().trim();
+            if (bld.isEmpty()) {
+                JOptionPane.showMessageDialog(dialog, "Building name cannot be blank.", "Validation Error", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            int cap = r.getCapacity();
+            try {
+                cap = Integer.parseInt(capacityField.getText().trim());
+            } catch (NumberFormatException ignored) {
+            }
+            r.setBuilding(bld);
+            r.setCapacity(cap);
+            r.setAvailable("ACTIVE".equals(statusCombo.getSelectedItem()));
+            r.getFacilities().clear();
+            for (String f : facilitiesField.getText().split(",")) {
+                if (!f.trim().isEmpty()) r.addFacility(f.trim());
+            }
+
+            seatService.updateRoom(r);
+            dialog.dispose();
+            roomTablePanel.setData(getRoomData());
+            JOptionPane.showMessageDialog(mainFrame, "Examination room updated successfully.", "Room Updated", JOptionPane.INFORMATION_MESSAGE);
+        });
+
+        CustomButton cancelAction = new CustomButton("Cancel", theme.getSecondarySurface(), theme.getPrimaryText());
+        cancelAction.addActionListener(e -> dialog.dispose());
+
+        dialog.getButtonPanel().add(cancelAction);
+        dialog.getButtonPanel().add(saveBtn);
+        dialog.setVisible(true);
+    }
+
+    private void deleteSelectedRoom() {
+        int row = roomTablePanel.getTable().getSelectedRow();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Select a room row from the left table to delete.", "Selection Required", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        String roomId = (String) roomTablePanel.getTable().getValueAt(row, 0);
+        int confirm = JOptionPane.showConfirmDialog(mainFrame, "Delete examination room " + roomId + "?", "Confirm Delete", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+        if (confirm == JOptionPane.YES_OPTION) {
+            seatService.deleteRoom(roomId);
+            roomTablePanel.setData(getRoomData());
+            JOptionPane.showMessageDialog(mainFrame, "Room deleted.", "Removed", JOptionPane.INFORMATION_MESSAGE);
+        }
+    }
+
+    private void openEditSeatDialog() {
+        int row = seatingTablePanel.getTable().getSelectedRow();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Select a seat assignment row on the right table to update.", "Selection Required", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        String studentId = (String) seatingTablePanel.getTable().getValueAt(row, 1);
+        String currentRoom = (String) seatingTablePanel.getTable().getValueAt(row, 3);
+        String examId = (String) seatingTablePanel.getTable().getValueAt(row, 4);
+        String seatStr = ((String) seatingTablePanel.getTable().getValueAt(row, 0)).replace("Seat ", "").trim();
+
+        FormDialog dialog = new FormDialog(mainFrame, "Update Seat Assignment — " + studentId, 420, 300);
+        JTextField roomField = new JTextField(currentRoom);
+        JTextField seatNumField = new JTextField(seatStr);
+
+        dialog.addFormField("Room Code *:", roomField);
+        dialog.addFormField("Seat Number *:", seatNumField);
+
+        CustomButton saveBtn = new CustomButton("Update Seat", theme.getPrimaryAccent(), Color.WHITE);
+        saveBtn.addActionListener(e -> {
+            try {
+                int seatNum = Integer.parseInt(seatNumField.getText().trim());
+                seatService.updateSeatAssignment(examId, studentId, roomField.getText().trim(), seatNum);
+                dialog.dispose();
+                refreshSeatingData();
+                JOptionPane.showMessageDialog(mainFrame, "Seat assignment updated!", "Saved", JOptionPane.INFORMATION_MESSAGE);
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(dialog, "Seat number must be a valid integer.", "Validation Error", JOptionPane.WARNING_MESSAGE);
+            }
         });
 
         CustomButton cancelAction = new CustomButton("Cancel", theme.getSecondarySurface(), theme.getPrimaryText());

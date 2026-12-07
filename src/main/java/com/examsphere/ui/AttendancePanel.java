@@ -89,6 +89,10 @@ public class AttendancePanel extends JPanel {
         markLateBtn.addActionListener(e -> updateStatus("LATE"));
         controls.add(markLateBtn);
 
+        CustomButton editBtn = new CustomButton("Update Details", theme.getPrimaryAccent(), Color.WHITE);
+        editBtn.addActionListener(e -> openEditAttendanceDialog());
+        controls.add(editBtn);
+
         topBar.add(controls, BorderLayout.EAST);
         add(topBar, BorderLayout.NORTH);
 
@@ -167,6 +171,48 @@ public class AttendancePanel extends JPanel {
         attendanceService.markAttendance(record);
 
         refreshAttendance();
+    }
+
+    private void openEditAttendanceDialog() {
+        int row = attendanceTable.getTable().getSelectedRow();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Please select an examinee row to update.", "Selection Required", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        String studentId = (String) attendanceTable.getTable().getValueAt(row, 0);
+        String studentName = (String) attendanceTable.getTable().getValueAt(row, 1);
+        String examId = (String) examCombo.getSelectedItem();
+        AttendanceRecord existing = attendanceService.getAttendance(examId, studentId);
+
+        com.examsphere.components.FormDialog dialog = new com.examsphere.components.FormDialog(mainFrame,
+                "Update Attendance — " + studentName + " (" + studentId + ")", 440, 320);
+
+        JComboBox<String> statusCombo = new JComboBox<>(new String[]{"PRESENT", "LATE", "ABSENT"});
+        if (existing != null) statusCombo.setSelectedItem(existing.getStatus());
+        JTextField remarksField = new JTextField(existing != null && existing.getRemarks() != null ? existing.getRemarks() : "Hall Verified");
+
+        dialog.addFormField("Attendance Status *:", statusCombo);
+        dialog.addFormField("Verification Remarks:", remarksField);
+
+        CustomButton saveBtn = new CustomButton("Update Attendance", theme.getPrimaryAccent(), Color.WHITE);
+        saveBtn.addActionListener(e -> {
+            String newStatus = (String) statusCombo.getSelectedItem();
+            String newRemarks = remarksField.getText().trim();
+            AttendanceRecord record = new AttendanceRecord(IdGenerator.generateId("ATT"), examId, studentId, newStatus);
+            record.setRemarks(newRemarks.isEmpty() ? "Hall Verified" : newRemarks);
+            attendanceService.markAttendance(record);
+            dialog.dispose();
+            refreshAttendance();
+            JOptionPane.showMessageDialog(mainFrame, "Attendance details updated.", "Updated", JOptionPane.INFORMATION_MESSAGE);
+        });
+
+        CustomButton cancelAction = new CustomButton("Cancel", theme.getSecondarySurface(), theme.getPrimaryText());
+        cancelAction.addActionListener(e -> dialog.dispose());
+
+        dialog.getButtonPanel().add(cancelAction);
+        dialog.getButtonPanel().add(saveBtn);
+        dialog.setVisible(true);
     }
 
     private void refreshAttendance() {

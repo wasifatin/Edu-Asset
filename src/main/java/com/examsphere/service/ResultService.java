@@ -138,6 +138,33 @@ public class ResultService {
         storage.saveResults(results);
     }
 
+    public synchronized void updateResult(Result updated) {
+        if (updated == null) return;
+        for (int i = 0; i < results.size(); i++) {
+            if (results.get(i).getResultId().equalsIgnoreCase(updated.getResultId())) {
+                results.set(i, updated);
+                storage.saveResults(results);
+                return;
+            }
+        }
+    }
+
+    public synchronized Result getResultById(String resultId) {
+        if (resultId == null) return null;
+        for (Result r : results) {
+            if (r.getResultId().equalsIgnoreCase(resultId)) {
+                return r;
+            }
+        }
+        return null;
+    }
+
+    public synchronized void deleteResult(String resultId) {
+        if (resultId == null) return;
+        results.removeIf(r -> r.getResultId().equalsIgnoreCase(resultId));
+        storage.saveResults(results);
+    }
+
     public synchronized Result getResult(String studentId, int semester) {
         if (studentId == null) return null;
         for (Result r : results) {

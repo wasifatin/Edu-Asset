@@ -63,6 +63,10 @@ public class UserManagementPanel extends JPanel {
         addBtn.addActionListener(e -> openAddUserDialog());
         actions.add(addBtn);
 
+        CustomButton editBtn = new CustomButton("Update Account", theme.getInfo(), Color.WHITE);
+        editBtn.addActionListener(e -> openEditUserDialog());
+        actions.add(editBtn);
+
         CustomButton toggleActiveBtn = new CustomButton("Toggle Status", theme.getSecondarySurface(), theme.getPrimaryText());
         toggleActiveBtn.addActionListener(e -> toggleUserStatus());
         actions.add(toggleActiveBtn);
@@ -70,6 +74,10 @@ public class UserManagementPanel extends JPanel {
         CustomButton resetPwBtn = new CustomButton("Reset Password", theme.getWarning(), Color.WHITE);
         resetPwBtn.addActionListener(e -> resetUserPassword());
         actions.add(resetPwBtn);
+
+        CustomButton delBtn = new CustomButton("Delete", theme.getDanger(), Color.WHITE);
+        delBtn.addActionListener(e -> deleteSelectedUser());
+        actions.add(delBtn);
 
         headerCard.add(actions, BorderLayout.EAST);
         add(headerCard, BorderLayout.NORTH);
@@ -169,6 +177,67 @@ public class UserManagementPanel extends JPanel {
         dialog.getButtonPanel().add(cancelAction);
         dialog.getButtonPanel().add(saveBtn);
         dialog.setVisible(true);
+    }
+
+    private void openEditUserDialog() {
+        int row = userTable.getTable().getSelectedRow();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Select a user account to update.", "Selection Required", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        String uid = (String) userTable.getTable().getValueAt(row, 0);
+        User u = authService.getUserById(uid);
+        if (u == null) return;
+
+        FormDialog dialog = new FormDialog(mainFrame, "Update User Account — " + u.getUserId(), 460, 360);
+
+        JTextField nameField = new JTextField(u.getFullName());
+        JTextField emailField = new JTextField(u.getEmail());
+        JCheckBox activeCheck = new JCheckBox("Account Active", u.isActive());
+
+        dialog.addFormField("Full Name *:", nameField);
+        dialog.addFormField("Institutional Email *:", emailField);
+        dialog.addFormField("Status:", activeCheck);
+
+        CustomButton saveBtn = new CustomButton("Update Account", theme.getPrimaryAccent(), Color.WHITE);
+        saveBtn.addActionListener(e -> {
+            String name = nameField.getText().trim();
+            String email = emailField.getText().trim();
+            if (name.isEmpty() || !ValidationUtil.isValidEmail(email)) {
+                JOptionPane.showMessageDialog(dialog, "Please enter a valid name and email address.", "Validation Error", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            u.setFullName(name);
+            u.setEmail(email);
+            u.setActive(activeCheck.isSelected());
+            authService.updateUser(u);
+            dialog.dispose();
+            userTable.setData(getUserData());
+            JOptionPane.showMessageDialog(mainFrame, "User account updated successfully!", "Updated", JOptionPane.INFORMATION_MESSAGE);
+        });
+
+        CustomButton cancelAction = new CustomButton("Cancel", theme.getSecondarySurface(), theme.getPrimaryText());
+        cancelAction.addActionListener(e -> dialog.dispose());
+
+        dialog.getButtonPanel().add(cancelAction);
+        dialog.getButtonPanel().add(saveBtn);
+        dialog.setVisible(true);
+    }
+
+    private void deleteSelectedUser() {
+        int row = userTable.getTable().getSelectedRow();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Select a user account to delete.", "Selection Required", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        String uid = (String) userTable.getTable().getValueAt(row, 0);
+        int confirm = JOptionPane.showConfirmDialog(mainFrame, "Delete user account " + uid + "?", "Confirm Delete", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+        if (confirm == JOptionPane.YES_OPTION) {
+            authService.deleteUser(uid);
+            userTable.setData(getUserData());
+            JOptionPane.showMessageDialog(mainFrame, "User deleted.", "Removed", JOptionPane.INFORMATION_MESSAGE);
+        }
     }
 
     private void toggleUserStatus() {
