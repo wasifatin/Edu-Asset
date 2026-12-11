@@ -11,7 +11,7 @@
    java -jar EduAsset.jar
    ```
 2. The branded **EduAsset Sign-In** screen appears:
-   - Enter your assigned **User ID** (e.g. `ADMIN001` or `STU001`).
+   - Enter your assigned **User ID** (e.g. `ADMIN001` or `252-15-869`).
    - Enter your **Password** (e.g. `admin123` or `student123`).
    - Click **Sign In to EduAsset**.
 3. On successful authentication, the main application window appears configured for your role.
@@ -43,7 +43,7 @@
    - Use the **Department** dropdown (`CSE`, `SWE`, `EEE`, etc.) and **Semester** dropdown to isolate student batches.
 3. **Add New Student:**
    - Click **+ Add Student**.
-   - Enter Student ID (e.g. `STU005`), Full Name, Email, Department, Program, Semester, and Contact.
+   - Enter Student ID (e.g. `252-15-999`), Full Name, Email, Department, Program, Semester, and Contact.
    - Click **Save Student**. The new record appears in the directory table.
 4. **Edit Student:**
    - Select a row in the table and click **Edit**.

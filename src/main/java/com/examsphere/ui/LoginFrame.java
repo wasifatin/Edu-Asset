@@ -181,7 +181,7 @@ public class LoginFrame extends JFrame {
 
         // Demo hint
         JLabel hint = new JLabel("<html><div style='text-align:center;width:260px;'>"
-                + "Demo: ADMIN001/admin123 · TCH001/teacher123 · STU001/student123</div></html>");
+                + "Demo: ADMIN001/admin123 · TCH001/teacher123 · 252-15-869/student123</div></html>");
         hint.setFont(theme.getFont(11));
         hint.setForeground(theme.getSecondaryText());
         hint.setAlignmentX(Component.LEFT_ALIGNMENT);

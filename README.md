@@ -208,8 +208,8 @@ EduAsset automatically initializes pre-configured demonstration accounts on init
 | **Examination Controller (Admin)** | **Mr. Md. Ashraful Islam Talukder** | `ashrafulislam.cse@diu.edu.bd` | `ADMIN001` | `admin123` | Office of the Controller • Full System Authority, Audit Trails, Official Result Publication & Grading Governance |
 | **Department Coordinator** | **Dewan Mamun Raza** | `dewan.cse@diu.edu.bd` | `COORD001` | `coord123` | Computer Science & Engineering • Curriculum Management, Exam Scheduling, Room & Seat Allocation |
 | **Faculty Member / Invigilator** | **Pranto Protim Choudhury** | `prantoprotimchoudhury.cse@diu.edu.bd` | `TCH001` | `teach123` / `teacher123` | CSE Department • Marks Entry (Continuous Assessments & Final Exams), Hall Supervision, Attendance Roll Call |
-| **Student Examinee** | **Fatin Sharhad** | `252-15-869@diu.edu.bd` | `STU001` / `252-15-869` | `student123` | B.Sc. in CSE (Semester 5) • Semester Results, Official Academic Transcripts, Continuous Evaluation Review & Grievance Lodging |
-| **Student (Alternative Demo)** | **Nusrat Jahan** | `nusrat.stu@examsphere.diu.edu.bd` | `STU002` | `student123` | B.Sc. in CSE (Semester 5) • Secondary Student Testing Persona |
+| **Student Examinee** | **Fatin Sharhad** | `252-15-869@diu.edu.bd` | `252-15-869` | `student123` | B.Sc. in CSE (Semester 5) • Semester Results, Official Academic Transcripts, Continuous Evaluation Review & Grievance Lodging |
+| **Student Cohort (50 CSE Students)** | **Md. Abu Sayem … MD. Abdullah Al Mamun** | `<Roll>@diu.edu.bd` | `252-15-035` … `252-15-973` | `student123` | B.Sc. in CSE (Semester 5) • Full Registered Cohort of 50 CSE Examinees |
 
 > [!NOTE]
 > - **Dual Identifier Authentication:** In both the desktop application and web portal, you may sign in with either your **User ID** (e.g. `ADMIN001`) or your **Institutional Email** (e.g. `ashrafulislam.cse@diu.edu.bd`).

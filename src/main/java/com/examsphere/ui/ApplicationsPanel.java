@@ -126,7 +126,7 @@ public class ApplicationsPanel extends JPanel {
         FormDialog dialog = new FormDialog(mainFrame, "Submit Academic Grievance or Recheck", 500, 420);
 
         User current = authService.getCurrentUser();
-        String defaultStudentId = current != null ? current.getUserId() : "STU001";
+        String defaultStudentId = current != null ? current.getUserId() : "252-15-869";
         JTextField studentIdField = new JTextField(defaultStudentId);
 
         JComboBox<String> typeCombo = new JComboBox<>(new String[]{"RECHECK", "RETAKE", "MISSING_MARKS", "COMPLAINT"});

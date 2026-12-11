@@ -212,40 +212,81 @@ public class AuthService {
                 PasswordUtil.hashPassword("teacher123"), "CSE", "Faculty / Lecturer");
         teacher.addAssignedCourse("CSE221");
 
-        // 4. Student (Primary Demo Persona)
-        Student student1 = new Student("STU001", "Fatin Sharhad", "252-15-869@diu.edu.bd",
-                PasswordUtil.hashPassword("student123"), "CSE", "B.Sc. in CSE", 5, "+8801711223344");
-
-        // 5. Additional Demo Students & Faculty for Showcase
+        // 4. Faculty Teacher / Invigilator (EEE)
         Teacher teacher2 = new Teacher("TCH002", "Prof. Tanvir Ahmed", "tanvir.eee@diu.edu.bd",
                 PasswordUtil.hashPassword("teacher123"), "EEE", "Assistant Professor");
         teacher2.addAssignedCourse("EEE201");
-
-        Student student2 = new Student("STU002", "Nusrat Jahan", "nusrat.stu@diu.edu.bd",
-                PasswordUtil.hashPassword("student123"), "CSE", "B.Sc. in CSE", 5, "+8801722334455");
-
-        Student student3 = new Student("STU003", "Tanvir Hasan", "tanvir.stu@diu.edu.bd",
-                PasswordUtil.hashPassword("student123"), "CSE", "B.Sc. in CSE", 5, "+8801733445566");
-
-        Student student4 = new Student("STU004", "Mehedi Hasan", "mehedi.swe@diu.edu.bd",
-                PasswordUtil.hashPassword("student123"), "SWE", "B.Sc. in SWE", 4, "+8801744556677");
-
-        Student student5 = new Student("STU005", "Sadia Afrin", "sadia.eee@diu.edu.bd",
-                PasswordUtil.hashPassword("student123"), "EEE", "B.Sc. in EEE", 6, "+8801755667788");
-
-        Student student6 = new Student("STU006", "Rakibul Islam", "rakibul.cse@diu.edu.bd",
-                PasswordUtil.hashPassword("student123"), "CSE", "B.Sc. in CSE", 5, "+8801766778899");
 
         users.add(admin);
         users.add(coord);
         users.add(teacher);
         users.add(teacher2);
-        users.add(student1);
-        users.add(student2);
-        users.add(student3);
-        users.add(student4);
-        users.add(student5);
-        users.add(student6);
+
+        // 5. All 50 Registered CSE Students (Semester 5, B.Sc. in CSE)
+        String defaultStudentHash = PasswordUtil.hashPassword("student123");
+        String[][] cseStudents = {
+                {"252-15-035", "Md. Abu Sayem"},
+                {"252-15-070", "Tasneem Binte Aziz"},
+                {"252-15-170", "Maliha Mahfiz"},
+                {"252-15-201", "MST. Arifa Rhaman"},
+                {"252-15-223", "Nusrat Jahan Rimi"},
+                {"252-15-268", "Al Afrina Islam Moutusi"},
+                {"252-15-273", "Prionti Das"},
+                {"252-15-293", "Muskan Meheg Oyishi"},
+                {"252-15-331", "Rabeya Jahan Ahona"},
+                {"252-15-433", "Israt Jahan Lamiya"},
+                {"252-15-471", "Mst. Mitanur Rahman Ani"},
+                {"252-15-475", "Karimonnessa"},
+                {"252-15-489", "Md. Tanvir Hossain"},
+                {"252-15-503", "Abiha Rahman"},
+                {"252-15-532", "Mst. Jarin Tasnim Abonti"},
+                {"252-15-533", "Rubaiya Akter Srabony"},
+                {"252-15-594", "Tamim Ahmed"},
+                {"252-15-595", "Ferdousi Mahmud Moon"},
+                {"252-15-599", "Subhana Rahman"},
+                {"252-15-610", "Tahsina Rahman Esha"},
+                {"252-15-620", "Naim Hassan"},
+                {"252-15-625", "Farhan Tasneem"},
+                {"252-15-635", "Md. Shakur Uddin"},
+                {"252-15-636", "Tajkia Haque Nodia"},
+                {"252-15-730", "Tajkiatul Islam Tisha"},
+                {"252-15-732", "Anindya Biswas"},
+                {"252-15-764", "Ahmed Jubaer"},
+                {"252-15-835", "Chelsi Nath Prapti"},
+                {"252-15-852", "Khawaja Andalib Mahtadi"},
+                {"252-15-856", "Jahidul Islam Sium"},
+                {"252-15-859", "Al Nahian"},
+                {"252-15-866", "S M Naimur Rahman"},
+                {"252-15-869", "Fatin Sharhad"},
+                {"252-15-870", "Zarin Tasnim"},
+                {"252-15-871", "Sadman Anwar"},
+                {"252-15-879", "Esrat Jahan Jannat"},
+                {"252-15-880", "Abu Sadid"},
+                {"252-15-882", "Fariha Islam"},
+                {"252-15-884", "Sabbir Hosen Joy"},
+                {"252-15-885", "Israt Faruq Oishee"},
+                {"252-15-888", "Nazmus Shakib"},
+                {"252-15-889", "Monira Akter Payel"},
+                {"252-15-892", "Md. Bayazid Hossain"},
+                {"252-15-894", "Koushik Biswas"},
+                {"252-15-896", "Jayed Bin Kamal"},
+                {"252-15-906", "Md. Sadman Shabab Sium"},
+                {"252-15-911", "Mirza Zihad"},
+                {"252-15-916", "Md. Touhidur Rahman Touhid"},
+                {"252-15-970", "Rabiya Akter Shahmina"},
+                {"252-15-973", "MD. Abdullah Al Mamun"}
+        };
+
+        for (int i = 0; i < cseStudents.length; i++) {
+            String roll = cseStudents[i][0];
+            String name = cseStudents[i][1];
+            String email = roll + "@diu.edu.bd";
+            String contact = "252-15-869".equals(roll)
+                    ? "+8801711223344"
+                    : String.format("+880171100%04d", i + 1);
+            users.add(new Student(roll, name, email, defaultStudentHash,
+                    "CSE", "B.Sc. in CSE", 5, contact));
+        }
 
         storage.saveUsers(users);
     }

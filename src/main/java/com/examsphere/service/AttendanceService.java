@@ -45,17 +45,17 @@ public class AttendanceService {
     }
 
     private void seedInitialAttendance() {
-        AttendanceRecord ar1 = new AttendanceRecord("ATT-001", "EX-2026-001", "STU001", "PRESENT");
+        AttendanceRecord ar1 = new AttendanceRecord("ATT-001", "EX-2026-001", "252-15-869", "PRESENT");
         ar1.setRemarks("Seat 1 Verified");
-        AttendanceRecord ar2 = new AttendanceRecord("ATT-002", "EX-2026-001", "STU002", "PRESENT");
+        AttendanceRecord ar2 = new AttendanceRecord("ATT-002", "EX-2026-001", "252-15-035", "PRESENT");
         ar2.setRemarks("Seat 2 Verified");
-        AttendanceRecord ar3 = new AttendanceRecord("ATT-003", "EX-2026-001", "STU003", "LATE");
+        AttendanceRecord ar3 = new AttendanceRecord("ATT-003", "EX-2026-001", "252-15-070", "LATE");
         ar3.setRemarks("Admitted 12m after bell");
-        AttendanceRecord ar4 = new AttendanceRecord("ATT-004", "EX-2026-004", "STU004", "PRESENT");
+        AttendanceRecord ar4 = new AttendanceRecord("ATT-004", "EX-2026-003", "252-15-201", "PRESENT");
         ar4.setRemarks("Hall Verified");
-        AttendanceRecord ar5 = new AttendanceRecord("ATT-005", "EX-2026-005", "STU005", "PRESENT");
+        AttendanceRecord ar5 = new AttendanceRecord("ATT-005", "EX-2026-003", "252-15-223", "PRESENT");
         ar5.setRemarks("Hall Verified");
-        AttendanceRecord ar6 = new AttendanceRecord("ATT-006", "EX-2026-001", "STU006", "ABSENT");
+        AttendanceRecord ar6 = new AttendanceRecord("ATT-006", "EX-2026-001", "252-15-170", "ABSENT");
         ar6.setRemarks("Reported absent");
 
         records.add(ar1);

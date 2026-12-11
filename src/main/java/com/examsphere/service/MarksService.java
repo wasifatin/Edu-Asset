@@ -45,19 +45,19 @@ public class MarksService {
     private void seedInitialMarks() {
         // Theory courses: Att (7), Asg (5), Q1/Q2/Q3 Avg (15), Pres (8), Mid (25), Final (40) = 100
         // Lab courses: Att (10), Lab Report (25), Lab Performance (25), Final (40) = 100
-        marks.add(MarkRecord.createTheoryRecord("MRK-001", "CSE221", "STU001", 6.5, 4.5, 13.0, 14.0, 12.0, 13.0, 7.5, 22.5, 34.0));
-        marks.add(MarkRecord.createLabRecord("MRK-002", "CSE222", "STU001", 9.0, 22.0, 21.0, 33.0));
-        marks.add(MarkRecord.createTheoryRecord("MRK-003", "CSE223", "STU001", 6.0, 4.0, 11.0, 12.0, 13.0, 12.0, 6.5, 19.5, 29.0));
+        marks.add(MarkRecord.createTheoryRecord("MRK-001", "CSE221", "252-15-869", 6.5, 4.5, 13.0, 14.0, 12.0, 13.0, 7.5, 22.5, 34.0));
+        marks.add(MarkRecord.createLabRecord("MRK-002", "CSE222", "252-15-869", 9.0, 22.0, 21.0, 33.0));
+        marks.add(MarkRecord.createTheoryRecord("MRK-003", "CSE223", "252-15-869", 6.0, 4.0, 11.0, 12.0, 13.0, 12.0, 6.5, 19.5, 29.0));
 
-        marks.add(MarkRecord.createTheoryRecord("MRK-004", "CSE221", "STU002", 6.0, 4.0, 12.0, 11.0, 10.0, 11.0, 6.5, 18.5, 28.0));
-        marks.add(MarkRecord.createLabRecord("MRK-005", "CSE222", "STU002", 8.5, 19.5, 18.5, 30.5));
+        marks.add(MarkRecord.createTheoryRecord("MRK-004", "CSE221", "252-15-035", 6.0, 4.0, 12.0, 11.0, 10.0, 11.0, 6.5, 18.5, 28.0));
+        marks.add(MarkRecord.createLabRecord("MRK-005", "CSE222", "252-15-035", 8.5, 19.5, 18.5, 30.5));
 
-        marks.add(MarkRecord.createTheoryRecord("MRK-006", "CSE221", "STU003", 5.5, 3.5, 10.0, 9.0, 11.0, 10.0, 5.5, 16.0, 26.5));
-        marks.add(MarkRecord.createLabRecord("MRK-007", "CSE224", "STU003", 8.0, 16.0, 15.5, 24.5));
+        marks.add(MarkRecord.createTheoryRecord("MRK-006", "CSE221", "252-15-070", 5.5, 3.5, 10.0, 9.0, 11.0, 10.0, 5.5, 16.0, 26.5));
+        marks.add(MarkRecord.createLabRecord("MRK-007", "CSE224", "252-15-070", 8.0, 16.0, 15.5, 24.5));
 
-        marks.add(MarkRecord.createTheoryRecord("MRK-008", "SWE211", "STU004", 6.5, 4.5, 12.0, 13.0, 11.0, 12.0, 7.0, 20.0, 31.0));
-        marks.add(MarkRecord.createTheoryRecord("MRK-009", "EEE201", "STU005", 5.5, 4.0, 10.0, 11.0, 9.0, 10.0, 6.0, 17.5, 29.0));
-        marks.add(MarkRecord.createTheoryRecord("MRK-010", "CSE221", "STU006", 3.0, 2.0, 5.0, 4.0, 6.0, 5.0, 3.0, 9.0, 12.0));
+        marks.add(MarkRecord.createTheoryRecord("MRK-008", "CSE223", "252-15-201", 6.5, 4.5, 12.0, 13.0, 11.0, 12.0, 7.0, 20.0, 31.0));
+        marks.add(MarkRecord.createTheoryRecord("MRK-009", "CSE223", "252-15-223", 5.5, 4.0, 10.0, 11.0, 9.0, 10.0, 6.0, 17.5, 29.0));
+        marks.add(MarkRecord.createTheoryRecord("MRK-010", "CSE221", "252-15-170", 3.0, 2.0, 5.0, 4.0, 6.0, 5.0, 3.0, 9.0, 12.0));
 
         storage.saveMarks(marks);
     }

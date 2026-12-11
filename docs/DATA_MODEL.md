@@ -28,7 +28,7 @@ EduAsset employs native **Java Object Serialization** to persist domain state to
 ### 2.1 `User` (Abstract Base) & Subclasses
 - **File:** `users.dat`
 - **Fields:**
-  - `userId` (String): Unique identifier, alphanumeric (e.g. `ADMIN001`, `STU001`). Mandatory.
+  - `userId` (String): Unique identifier, alphanumeric with hyphens/underscores (e.g. `ADMIN001`, `252-15-869`). Mandatory.
   - `fullName` (String): Display name of user. Mandatory.
   - `email` (String): Institutional email format `^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$`. Mandatory.
   - `passwordHash` (String): 64-char hex SHA-256 salted hash.
@@ -151,7 +151,7 @@ EduAsset employs native **Java Object Serialization** to persist domain state to
 ```json
 // Sample Serialized User Record (Student)
 {
-  "userId": "STU001",
+  "userId": "252-15-869",
   "fullName": "Fatin Sharhad",
   "email": "252-15-869@diu.edu.bd",
   "role": "STUDENT",
@@ -180,7 +180,7 @@ EduAsset employs native **Java Object Serialization** to persist domain state to
 {
   "markId": "MRK-001",
   "courseCode": "CSE221",
-  "studentId": "STU001",
+  "studentId": "252-15-869",
   "classTest": 18.0,
   "assignment": 9.5,
   "midterm": 27.0,

@@ -44,7 +44,7 @@ public class ResultService {
     }
 
     private void seedInitialResults() {
-        Result r1 = new Result("RES-2026-001", "STU001", 5);
+        Result r1 = new Result("RES-2026-001", "252-15-869", 5);
         r1.addCourseResult("CSE221", "A+", 4.00, 3.0);
         r1.addCourseResult("CSE222", "A+", 4.00, 1.5);
         r1.addCourseResult("CSE223", "A", 3.75, 3.0);
@@ -53,7 +53,7 @@ public class ResultService {
         r1.setPublishedBy("ADMIN001");
         r1.setPublishDate("2026-12-02");
 
-        Result r2 = new Result("RES-2026-002", "STU002", 5);
+        Result r2 = new Result("RES-2026-002", "252-15-035", 5);
         r2.addCourseResult("CSE221", "A-", 3.50, 3.0);
         r2.addCourseResult("CSE222", "A", 3.75, 1.5);
         r2.setCgpa(r2.getGpa());
@@ -61,27 +61,27 @@ public class ResultService {
         r2.setPublishedBy("ADMIN001");
         r2.setPublishDate("2026-12-02");
 
-        Result r3 = new Result("RES-2026-003", "STU003", 5);
+        Result r3 = new Result("RES-2026-003", "252-15-070", 5);
         r3.addCourseResult("CSE221", "B+", 3.25, 3.0);
         r3.addCourseResult("CSE224", "B", 3.00, 1.5);
         r3.setCgpa(r3.getGpa());
         r3.setPublished(false);
 
-        Result r4 = new Result("RES-2026-004", "STU004", 4);
-        r4.addCourseResult("SWE211", "A+", 4.00, 3.0);
+        Result r4 = new Result("RES-2026-004", "252-15-201", 5);
+        r4.addCourseResult("CSE223", "A+", 4.00, 3.0);
         r4.setCgpa(r4.getGpa());
         r4.setPublished(true);
         r4.setPublishedBy("ADMIN001");
         r4.setPublishDate("2026-12-02");
 
-        Result r5 = new Result("RES-2026-005", "STU005", 6);
-        r5.addCourseResult("EEE201", "A-", 3.50, 3.0);
+        Result r5 = new Result("RES-2026-005", "252-15-223", 5);
+        r5.addCourseResult("CSE223", "A-", 3.50, 3.0);
         r5.setCgpa(r5.getGpa());
         r5.setPublished(true);
         r5.setPublishedBy("ADMIN001");
         r5.setPublishDate("2026-12-02");
 
-        Result r6 = new Result("RES-2026-006", "STU006", 5);
+        Result r6 = new Result("RES-2026-006", "252-15-170", 5);
         r6.addCourseResult("CSE221", "F", 0.00, 3.0);
         r6.setCgpa(r6.getGpa());
         r6.setPublished(false);

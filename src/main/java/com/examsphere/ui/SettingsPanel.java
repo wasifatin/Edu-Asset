@@ -133,7 +133,7 @@ public class SettingsPanel extends JPanel {
         JPanel sampleBody = new JPanel(new FlowLayout(FlowLayout.LEFT, 16, 10));
         sampleBody.setOpaque(false);
 
-        JLabel sampleDesc = new JLabel("Restore 6 students, 6 Theory/Lab courses (1.5 & 3.0 cr), 5 exams, marks, results & grievances.");
+        JLabel sampleDesc = new JLabel("Restore 50 CSE students, 6 Theory/Lab courses (1.5 & 3.0 cr), 5 exams, marks, results & grievances.");
         sampleDesc.setFont(theme.getFont(14));
         sampleDesc.setForeground(theme.getSecondaryText());
         sampleBody.add(sampleDesc);

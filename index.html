@@ -95,9 +95,9 @@
               <div class="opt-secondary">Pranto Protim Choudhury &bull; Marks Registry &amp; Hall Supervision</div>
             </div>
 
-            <div class="select-option-item" data-role="STUDENT" data-code="STU001" data-title="Student Examinee" data-email="252-15-869@diu.edu.bd" data-pass="student123" data-name="Fatin Sharhad" role="option" aria-selected="false">
+            <div class="select-option-item" data-role="STUDENT" data-code="252-15-869" data-title="Student Examinee" data-email="252-15-869@diu.edu.bd" data-pass="student123" data-name="Fatin Sharhad" role="option" aria-selected="false">
               <div class="option-primary">
-                <span class="opt-code">STU001</span>
+                <span class="opt-code">252-15-869</span>
                 <span class="opt-sep">&middot;</span>
                 <span class="opt-name">Student Examinee</span>
               </div>
@@ -455,7 +455,7 @@
                 <span class="opt-code">TEACH</span> &middot; <span class="opt-title">Faculty / Invigilator</span>
               </div>
               <div class="topbar-role-opt" data-role="STUDENT" role="option">
-                <span class="opt-code">STU001</span> &middot; <span class="opt-title">Student Examinee</span>
+                <span class="opt-code">252-15-869</span> &middot; <span class="opt-title">Student Examinee</span>
               </div>
             </div>
             <!-- Hidden native select for script compatibility -->
@@ -463,7 +463,7 @@
               <option value="ADMIN">Controller (Admin)</option>
               <option value="COORDINATOR">Dept Coordinator</option>
               <option value="TEACHER">Faculty (Teacher)</option>
-              <option value="STUDENT">Student (STU001)</option>
+              <option value="STUDENT">Student (252-15-869)</option>
             </select>
           </div>
 
@@ -490,7 +490,7 @@
           <div class="card" style="padding: 14px 20px; margin-bottom: 18px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
             <div>
               <div style="font-weight: 700; font-size: 15px; color: var(--text-primary);">DIU Spring 2026 Examination Dataset Active</div>
-              <div style="font-size: 12.5px; color: var(--text-secondary);">Includes 6 students (CSE/SWE/EEE), fractional &amp; lab courses (1.5 &amp; 3.0 cr), Theory/Lab marks, and verified results</div>
+              <div style="font-size: 12.5px; color: var(--text-secondary);">Includes 50 CSE students (Sem 5), fractional &amp; lab courses (1.5 &amp; 3.0 cr), Theory/Lab marks, and verified results</div>
             </div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
               <button class="btn btn-secondary btn-sm" onclick="loadSampleDataset()">↻ Reset Sample Dataset</button>
@@ -503,8 +503,8 @@
             <div class="stat-card">
               <div class="stat-card-accent-bar accent-blue"></div>
               <div class="stat-label-title">Total Enrolled Students</div>
-              <div class="stat-value-big" id="kpi-total-students">6</div>
-              <div class="stat-desc-sub">Across degree programs</div>
+              <div class="stat-value-big" id="kpi-total-students">50</div>
+              <div class="stat-desc-sub">CSE Semester 5 Examinees</div>
             </div>
             <div class="stat-card">
               <div class="stat-card-accent-bar accent-azure"></div>
@@ -1401,7 +1401,7 @@
         <div class="modal-body">
           <div class="form-group">
             <label class="form-label">Student ID *</label>
-            <input type="text" id="add-student-id" class="form-input" placeholder="e.g. STU007" required>
+            <input type="text" id="add-student-id" class="form-input" placeholder="e.g. 252-15-999" required>
           </div>
           <div class="form-group">
             <label class="form-label">Full Name *</label>
@@ -1409,7 +1409,7 @@
           </div>
           <div class="form-group">
             <label class="form-label">Institutional Email *</label>
-            <input type="email" id="add-student-email" class="form-input" placeholder="shakil.stu@diu.edu.bd"
+            <input type="email" id="add-student-email" class="form-input" placeholder="252-15-999@diu.edu.bd"
               required>
           </div>
           <div class="two-col-grid">
@@ -1624,7 +1624,7 @@
           </div>
           <div class="form-group">
             <label class="form-label">Student ID *</label>
-            <input type="text" id="att-student-id" class="form-input" placeholder="e.g. STU001" required>
+            <input type="text" id="att-student-id" class="form-input" placeholder="e.g. 252-15-869" required>
           </div>
           <div class="form-group">
             <label class="form-label">Attendance Status *</label>
@@ -1741,7 +1741,7 @@
         <div class="modal-body">
           <div class="form-group">
             <label class="form-label">Student ID *</label>
-            <input type="text" id="marks-student-id" class="form-input" placeholder="e.g. STU001" required list="students-datalist">
+            <input type="text" id="marks-student-id" class="form-input" placeholder="e.g. 252-15-869" required list="students-datalist">
             <datalist id="students-datalist"></datalist>
           </div>
           <div class="two-col-grid">
@@ -1870,7 +1870,7 @@
         </div>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 13px; margin: 10px 0;">
           <div><strong>Student:</strong> <span id="transcript-student-name">Fatin Sharhad</span></div>
-          <div><strong>Student ID:</strong> <span id="transcript-student-id">STU001</span></div>
+          <div><strong>Student ID:</strong> <span id="transcript-student-id">252-15-869</span></div>
           <div><strong>Department:</strong> <span id="transcript-student-dept">CSE</span></div>
           <div><strong>Academic Term:</strong> Semester 5</div>
         </div>
@@ -1964,7 +1964,7 @@
         <div class="modal-body">
           <div class="form-group">
             <label class="form-label">Student ID *</label>
-            <input type="text" id="grievance-student-id" class="form-input" placeholder="e.g. STU001" list="students-datalist" required>
+            <input type="text" id="grievance-student-id" class="form-input" placeholder="e.g. 252-15-869" list="students-datalist" required>
           </div>
           <div class="form-group">
             <label class="form-label">Application Category *</label>
@@ -2039,7 +2039,7 @@
           </div>
           <div class="form-group">
             <label class="form-label">Student ID *</label>
-            <input type="text" id="seat-student-id" class="form-input" placeholder="e.g. STU001" list="students-datalist" required>
+            <input type="text" id="seat-student-id" class="form-input" placeholder="e.g. 252-15-869" list="students-datalist" required>
           </div>
           <div class="form-group">
             <label class="form-label">Seat Number *</label>

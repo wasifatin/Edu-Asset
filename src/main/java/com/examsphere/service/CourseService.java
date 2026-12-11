@@ -68,39 +68,45 @@ public class CourseService {
         Course c1 = new Course("CSE221", "Object Oriented Programming", "CSE", 3.0, 5);
         c1.setCourseType("THEORY");
         c1.setTeacherId("TCH001");
-        c1.enrollStudent("STU001");
-        c1.enrollStudent("STU002");
-        c1.enrollStudent("STU003");
-        c1.enrollStudent("STU006");
 
         Course c2 = new Course("CSE222", "Object Oriented Programming Lab", "CSE", 1.5, 5);
         c2.setCourseType("LAB");
         c2.setTeacherId("TCH001");
-        c2.enrollStudent("STU001");
-        c2.enrollStudent("STU002");
-        c2.enrollStudent("STU003");
 
         Course c3 = new Course("CSE223", "Database Management Systems", "CSE", 3.0, 5);
         c3.setCourseType("THEORY");
         c3.setTeacherId("TCH001");
-        c3.enrollStudent("STU001");
-        c3.enrollStudent("STU002");
 
         Course c4 = new Course("CSE224", "Database Management Systems Lab", "CSE", 1.5, 5);
         c4.setCourseType("LAB");
         c4.setTeacherId("TCH001");
-        c4.enrollStudent("STU001");
-        c4.enrollStudent("STU003");
+
+        String[] cseRolls = {
+                "252-15-035", "252-15-070", "252-15-170", "252-15-201", "252-15-223",
+                "252-15-268", "252-15-273", "252-15-293", "252-15-331", "252-15-433",
+                "252-15-471", "252-15-475", "252-15-489", "252-15-503", "252-15-532",
+                "252-15-533", "252-15-594", "252-15-595", "252-15-599", "252-15-610",
+                "252-15-620", "252-15-625", "252-15-635", "252-15-636", "252-15-730",
+                "252-15-732", "252-15-764", "252-15-835", "252-15-852", "252-15-856",
+                "252-15-859", "252-15-866", "252-15-869", "252-15-870", "252-15-871",
+                "252-15-879", "252-15-880", "252-15-882", "252-15-884", "252-15-885",
+                "252-15-888", "252-15-889", "252-15-892", "252-15-894", "252-15-896",
+                "252-15-906", "252-15-911", "252-15-916", "252-15-970", "252-15-973"
+        };
+        for (String roll : cseRolls) {
+            c1.enrollStudent(roll);
+            c2.enrollStudent(roll);
+            c3.enrollStudent(roll);
+            c4.enrollStudent(roll);
+        }
 
         Course c5 = new Course("SWE211", "Software Requirements and Modeling", "SWE", 3.0, 4);
         c5.setCourseType("THEORY");
         c5.setTeacherId("COORD001");
-        c5.enrollStudent("STU004");
 
         Course c6 = new Course("EEE201", "Digital Logic & Electronic Circuits", "EEE", 3.0, 6);
         c6.setCourseType("THEORY");
         c6.setTeacherId("TCH002");
-        c6.enrollStudent("STU005");
 
         courses.add(c1);
         courses.add(c2);

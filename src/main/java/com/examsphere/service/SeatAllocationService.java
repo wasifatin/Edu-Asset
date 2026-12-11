@@ -72,15 +72,15 @@ public class SeatAllocationService {
         storage.saveRooms(rooms);
 
         // Seed sample seat assignments across scheduled exams
-        seatAssignments.add(new SeatAssignment("SA-001", "EX-2026-001", "KT-320", "STU001", 1));
-        seatAssignments.add(new SeatAssignment("SA-002", "EX-2026-001", "KT-320", "STU002", 2));
-        seatAssignments.add(new SeatAssignment("SA-003", "EX-2026-001", "KT-320", "STU003", 3));
-        seatAssignments.add(new SeatAssignment("SA-004", "EX-2026-001", "KT-320", "STU006", 4));
-        seatAssignments.add(new SeatAssignment("SA-005", "EX-2026-002", "AB-105-LAB", "STU001", 1));
-        seatAssignments.add(new SeatAssignment("SA-006", "EX-2026-002", "AB-105-LAB", "STU002", 2));
-        seatAssignments.add(new SeatAssignment("SA-007", "EX-2026-002", "AB-105-LAB", "STU003", 3));
-        seatAssignments.add(new SeatAssignment("SA-008", "EX-2026-004", "AB-402", "STU004", 1));
-        seatAssignments.add(new SeatAssignment("SA-009", "EX-2026-005", "KT-320", "STU005", 1));
+        seatAssignments.add(new SeatAssignment("SA-001", "EX-2026-001", "KT-320", "252-15-869", 1));
+        seatAssignments.add(new SeatAssignment("SA-002", "EX-2026-001", "KT-320", "252-15-035", 2));
+        seatAssignments.add(new SeatAssignment("SA-003", "EX-2026-001", "KT-320", "252-15-070", 3));
+        seatAssignments.add(new SeatAssignment("SA-004", "EX-2026-001", "KT-320", "252-15-170", 4));
+        seatAssignments.add(new SeatAssignment("SA-005", "EX-2026-002", "AB-105-LAB", "252-15-869", 1));
+        seatAssignments.add(new SeatAssignment("SA-006", "EX-2026-002", "AB-105-LAB", "252-15-035", 2));
+        seatAssignments.add(new SeatAssignment("SA-007", "EX-2026-002", "AB-105-LAB", "252-15-070", 3));
+        seatAssignments.add(new SeatAssignment("SA-008", "EX-2026-003", "KT-321", "252-15-201", 1));
+        seatAssignments.add(new SeatAssignment("SA-009", "EX-2026-003", "KT-321", "252-15-223", 2));
         storage.saveSeatAssignments(seatAssignments);
     }
 

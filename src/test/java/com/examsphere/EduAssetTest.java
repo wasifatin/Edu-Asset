@@ -70,7 +70,7 @@ public class EduAssetTest {
             assertTrue("Admin login succeeds", admin != null && "ADMIN".equals(admin.getRole()));
             assertTrue("Admin has permission to PUBLISH_RESULTS", auth.hasPermission("PUBLISH_RESULTS"));
 
-            auth.login("STU001", "student123");
+            auth.login("252-15-869", "student123");
             assertTrue("Student login succeeds", auth.isLoggedIn() && "STUDENT".equals(auth.getCurrentUser().getRole()));
             assertTrue("Student cannot PUBLISH_RESULTS", !auth.hasPermission("PUBLISH_RESULTS"));
             assertTrue("Student can SUBMIT_APPLICATION", auth.hasPermission("SUBMIT_APPLICATION"));
@@ -137,9 +137,9 @@ public class EduAssetTest {
         cs.addCourse(c);
         assertTrue("Course added and retrieved", cs.getCourseByCode("CSE311") != null);
 
-        cs.enrollStudent("CSE311", "STU001");
+        cs.enrollStudent("CSE311", "252-15-869");
         Course updated = cs.getCourseByCode("CSE311");
-        assertTrue("Student enrollment registered in course", updated.getEnrolledStudentIds().contains("STU001"));
+        assertTrue("Student enrollment registered in course", updated.getEnrolledStudentIds().contains("252-15-869"));
     }
 
     // ─── 5. Exam Scheduling Conflict Detection ──────────────────────────
@@ -197,7 +197,7 @@ public class EduAssetTest {
         ExamRoom room = new ExamRoom("ROOM-SMALL", "Main Campus", 2);
         sas.addRoom(room);
 
-        List<String> students = Arrays.asList("STU001", "STU002", "STU003", "STU004");
+        List<String> students = Arrays.asList("252-15-869", "252-15-035", "252-15-070", "252-15-170");
         sas.allocateSeats("EX-CAP-TEST", "ROOM-SMALL", students);
 
         List<SeatAssignment> allocated = sas.getSeatsByExam("EX-CAP-TEST");
@@ -211,17 +211,17 @@ public class EduAssetTest {
         System.out.println("\n--- 7. Testing Attendance Tracking and Duplicate Prevention ---");
         AttendanceService as = AttendanceService.getInstance();
 
-        AttendanceRecord r1 = new AttendanceRecord("ATT-T1", "EX-ATT-1", "STU001", "PRESENT");
+        AttendanceRecord r1 = new AttendanceRecord("ATT-T1", "EX-ATT-1", "252-15-869", "PRESENT");
         as.markAttendance(r1);
 
         // Update with another status for same student + exam
-        AttendanceRecord r2 = new AttendanceRecord("ATT-T2", "EX-ATT-1", "STU001", "LATE");
+        AttendanceRecord r2 = new AttendanceRecord("ATT-T2", "EX-ATT-1", "252-15-869", "LATE");
         as.markAttendance(r2);
 
         List<AttendanceRecord> list = as.getAttendanceByExam("EX-ATT-1");
-        long stu1Count = list.stream().filter(r -> "STU001".equals(r.getStudentId())).count();
+        long stu1Count = list.stream().filter(r -> "252-15-869".equals(r.getStudentId())).count();
         assertTrue("Attendance records for same student & exam updated without duplication", stu1Count == 1);
-        AttendanceRecord updated = as.getAttendance("EX-ATT-1", "STU001");
+        AttendanceRecord updated = as.getAttendance("EX-ATT-1", "252-15-869");
         assertTrue("Status updated to LATE", updated != null && "LATE".equals(updated.getStatus()));
     }
 
@@ -230,7 +230,7 @@ public class EduAssetTest {
         System.out.println("\n--- 8. Testing Marks Validation and Boundary Checks ---");
         MarksService ms = MarksService.getInstance();
 
-        MarkRecord valid = new MarkRecord("MRK-V", "CSE221", "STU001");
+        MarkRecord valid = new MarkRecord("MRK-V", "CSE221", "252-15-869");
         valid.setClassTest(18.0);
         valid.setAssignment(9.0);
         valid.setMidterm(26.0);
@@ -245,7 +245,7 @@ public class EduAssetTest {
         }
 
         // Test boundary violation: Class Test > 20
-        MarkRecord invalid = new MarkRecord("MRK-INV", "CSE221", "STU002");
+        MarkRecord invalid = new MarkRecord("MRK-INV", "CSE221", "252-15-035");
         invalid.setClassTest(25.0); // Exceeds 20
         try {
             ms.enterMarks(invalid);
@@ -258,7 +258,7 @@ public class EduAssetTest {
     // ─── 9. Result Calculation & GPA ────────────────────────────────────
     private static void testResultCalculationAndGPA() {
         System.out.println("\n--- 9. Testing Result Processing & Weighted GPA Computation ---");
-        Result res = new Result("RES-TEST", "STU001", 5);
+        Result res = new Result("RES-TEST", "252-15-869", 5);
         res.addCourseResult("CSE221", "A+", 4.00, 3); // 12 points
         res.addCourseResult("CSE222", "A", 3.75, 1);   // 3.75 points
         // Total points = 15.75 / 4 credits = 3.9375 -> rounded to 3.94
@@ -274,7 +274,7 @@ public class EduAssetTest {
 
         // Non-admin user attempting publication
         try {
-            rs.publishResults(5, "STU001");
+            rs.publishResults(5, "252-15-869");
             assertTrue("Student must not be allowed to publish results", false);
         } catch (AuthorizationException e) {
             assertTrue("Unauthorized publication correctly blocked: " + e.getMessage(), true);
@@ -294,7 +294,7 @@ public class EduAssetTest {
         System.out.println("\n--- 11. Testing Application Lifecycle and Approvable Interface ---");
         ApplicationService as = ApplicationService.getInstance();
 
-        ApplicationRequest app = new ApplicationRequest("APP-T1", "STU001", "RECHECK", "CSE221", "Please recheck answer 4");
+        ApplicationRequest app = new ApplicationRequest("APP-T1", "252-15-869", "RECHECK", "CSE221", "Please recheck answer 4");
         try {
             as.submitApplication(app);
             assertTrue("Application submitted in PENDING state", "PENDING".equals(app.getStatus()));
